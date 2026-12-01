@@ -1,5 +1,6 @@
 .crush/
 .DS_Store
 demo-stuff/
+scratch/
 tools/node_modules/
 NOTES.md
