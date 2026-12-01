@@ -68,7 +68,23 @@ function contentBBox(){
     h: Math.max(...all.map(n => n.y+n.h)) - Math.min(...all.map(n => n.y))
   };
 }
+/* The text importer sizes the title and subtitle boxes to the content as it
+   was on load. Once shapes move, that invisible box can outspan everything
+   and hold the zoom out, so re-fit it to the live content before measuring. */
+function refitHeader(){
+  const isHead = n => /^doc-title(-\d+)?$/.test(n.id) || /^doc-subtitle(-\d+)?$/.test(n.id);
+  const heads = nodes.filter(isHead);
+  if (!heads.length) return;
+  const rest = nodes.filter(n => !isHead(n));
+  if (!rest.length) return;
+  const left = Math.min(...rest.map(n => n.x));
+  const w = Math.max(Math.max(...rest.map(n => n.x + n.w)) - left, 270,
+    ...heads.map(h => Math.round(String(h.title || '').length *
+      (h.kind === 'heading' ? TEXT_TITLE_W * TEXT_TITLE_FS : TEXT_SUB_W * TEXT_SUB_FS)) + 24));
+  heads.forEach(h => { h.x = left; h.w = w; });
+}
 function fit(){
+  refitHeader();
   const b = contentBBox();
   const r = stage.getBoundingClientRect();
   const pad = 28;

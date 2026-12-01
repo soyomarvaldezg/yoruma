@@ -2025,6 +2025,18 @@ if (/[?&]test/.test(location.search)){
   ok('text header survives the trust boundary',
      hRound.nodes.filter(n => n.kind === 'heading').length === 1 &&
      hRound.nodes.filter(n => n.kind === 'text').length === 1);
+  const keepHeadN = nodes, keepHeadL = links;
+  nodes = hRound.nodes; links = [];
+  const rfTitle = nodes.find(n => n.kind === 'heading');
+  const rfA = nodes.find(n => n.title === 'A');
+  const rfB = nodes.find(n => n.title === 'B');
+  rfTitle.x = 0; rfTitle.w = 4000;
+  rfA.x = 100; rfB.x = 300;
+  fit();
+  ok('fit re-fits the title box to the live content',
+     rfTitle.w < 1000 && rfTitle.x === 100 &&
+     rfTitle.x + rfTitle.w >= rfB.x + rfB.w);
+  nodes = keepHeadN; links = keepHeadL;
   let tHeadBad = 0;
   for (const src of ['title:\ncard A', 'subtitle:\ncard A'])
     try { parseText(src); } catch (e){ tHeadBad++; }
