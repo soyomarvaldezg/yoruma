@@ -22,9 +22,11 @@ coordinates, JSON, or a schema — the whole point is that the file stays short.
 title: Local mock-data pipeline
 subtitle: three sources, one grain, one dashboard
 dir: right
+theme: data
 
 zone Raw:
   color: "#F6B26B"
+  fill: "#F6B26B"
   card Landing:
     sub: unmodified
   card Arrival checks:
@@ -41,6 +43,11 @@ zone Standardized:
 
 db DuckDB:
   sub: customer_summary
+
+zone Operate:
+  lane: bottom
+  card Monitoring:
+    sub: nightly checks
 
 Landing -> Arrival checks:
 Arrival checks -> Cleanse: pass
@@ -85,11 +92,14 @@ duckdb COPY -> DuckDB:
   (dashed outline), `color:` and `fill:` (`#RRGGBB`), `align:`, `anim:` and `speed:`
   (tiles only),
   `x:`/`y:`/`w:`/`h:` (absolute pinning — avoid it unless asked), and `dir:` on zones.
-  Zones take `dir:`, `color:`, `fill:`, `band:`, `solid:` and `dash:`; `fill:` on a zone paints
-  it as a pale wash, which is how subnet/VPC lanes get their tint.
+  Zones take `dir:`, `color:`, `fill:`, `band:`, `solid:`, `dash:` and `lane:`; `fill:` on a
+  zone paints it as a pale wash, which is how subnet/VPC lanes get their tint. `lane: bottom`
+  (or `top`) lifts the zone out of the flow: it stretches to the spine's width and hangs under
+  (or over) every rank — that is how a cross-cutting plane reads as a full-width band.
 - **Document props** at the top: `title:`, `subtitle:`, `dir: right|down`, `theme: data`
   (role tones by kind: stores green, queues orange, files blue, services and dashboards
   indigo, agents purple, people/clouds/shields gray; explicit `color:` still wins).
+  Write `theme: data` on every data or architecture diagram unless asked otherwise.
 - **Arrows take props** too, indented under the arrow line, applied to every arrow on that
   line: `color:`, `dash: true|false`, `motion: off|dots|dashes|both|live`,
   and repeated `bend: x y` lines, one per corner, in order along the arrow
@@ -106,7 +116,13 @@ duckdb COPY -> DuckDB:
 
 Name the zones after lifecycle stages and let the arrows run left to right:
 **Sources → Ingest → Transform → Serve → Consume**. Put governance, monitoring and
-orchestration in their own lanes beside that spine, not in the middle of it.
+orchestration in one zone with `lane: bottom`, so they span the foot of the diagram
+instead of landing as a rank beside the sources.
+
+**Colour the phases.** With `theme: data` the shapes already carry their role tone; give
+each stage zone a `color:` and a pale `fill:` of the same hue so the lifecycle reads at a
+glance (blue sources, orange ingest, green storage, indigo serve, gray consume, slate for
+the cross-cutting band).
 
 | Stage | Role (`icon:`) | Loop (`anim:`) | State (`icon:` on a tile) |
 |---|---|---|---|
