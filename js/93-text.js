@@ -373,6 +373,12 @@ function textPack(members, links, dir, byId){
       }
     }
   }
+  /* The sweeps only ever push a shape rightward (the reverse pass clamps with
+     max), so a fan-out can ratchet a whole row away from the origin and leave
+     dead space inside the zone. Slide the pack back so its left edge is 0. */
+  const minCross = Math.min(...[...crossAt.values()]);
+  if (minCross > 0)
+    crossAt.forEach((v, k) => crossAt.set(k, v - minCross));
   ranks.forEach(r => {
     byRank.get(r).forEach(m => {
       const p = crossAt.get(m.id);

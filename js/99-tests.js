@@ -1996,6 +1996,15 @@ if (/[?&]test/.test(location.search)){
   let tLaneBad = '';
   try { parseText('zone Z:\n  lane: sideways\n  card A'); } catch (e){ tLaneBad = e.message; }
   ok('text parser rejects a bad lane', /lane is bottom or top/.test(tLaneBad));
+  const tDrift = textDoc(
+    'zone Fuentes:\n  card Gen\n  file A\n  file B\n  file C\n' +
+    'Gen -> A\nGen -> B\nGen -> C');
+  const drZ = tDrift.nodes.find(n => n.title === 'Fuentes');
+  const drKids = tDrift.nodes.filter(n => n.title !== 'Fuentes');
+  const drLo = Math.min(...drKids.map(n => n.x));
+  const drHi = Math.max(...drKids.map(n => n.x + n.w));
+  ok('a fan-out zone hugs its children instead of drifting right',
+     drLo - drZ.x < TEXT_ZPAD + 1 && drZ.x + drZ.w - drHi < TEXT_ZPAD + 1);
   const tPin = textDoc('card A:\n  x: 500\n  y: 300\ncard B\nA -> B');
   const tWide = textDoc('card A:\n  w: 320\ncard B\nA -> B');
   ok('text layout honours a lone width',
