@@ -1970,6 +1970,32 @@ if (/[?&]test/.test(location.search)){
   const tDA = tDown.nodes.find(n => n.title === 'A');
   const tDB = tDown.nodes.find(n => n.title === 'B');
   ok('text layout flows down on request', tDB.y > tDA.y);
+  const tLane = textDoc(
+    'dir: right\ncard A\ncard B\ncard C\nA -> B\nB -> C\n' +
+    'zone Planos:\n  lane: bottom\n  card P1\n  card P2\nP1 -> A');
+  const laneZ = tLane.nodes.find(n => n.title === 'Planos');
+  const lA = tLane.nodes.find(n => n.title === 'A');
+  const lC = tLane.nodes.find(n => n.title === 'C');
+  const lP1 = tLane.nodes.find(n => n.title === 'P1');
+  const lP2 = tLane.nodes.find(n => n.title === 'P2');
+  ok('lane bottom stretches a zone across the foot of the diagram',
+     !!laneZ && laneZ.lane === 'bottom' &&
+     laneZ.y > lA.y + lA.h && laneZ.y > lC.y + lC.h &&
+     laneZ.x <= lA.x && laneZ.x + laneZ.w >= lC.x + lC.w &&
+     lP1.x > laneZ.x && lP2.x + lP2.w < laneZ.x + laneZ.w &&
+     lP2.x - (lP1.x + lP1.w) > TEXT_GAPX);
+  const tTopLane = textDoc('card A\ncard B\nA -> B\nzone Plan:\n  lane: top\n  card T1');
+  ok('lane top hangs a zone above the diagram',
+     tTopLane.nodes.find(n => n.title === 'Plan').y <
+     tTopLane.nodes.find(n => n.title === 'A').y);
+  ok('lane survives the trust boundary',
+     parseDoc(JSON.stringify(tLane)).nodes
+       .find(n => n.id === 'planos').lane === 'bottom');
+  ok('lane round-trips back to text',
+     /lane: bottom/.test(docToText(parseDoc(JSON.stringify(tLane))).text));
+  let tLaneBad = '';
+  try { parseText('zone Z:\n  lane: sideways\n  card A'); } catch (e){ tLaneBad = e.message; }
+  ok('text parser rejects a bad lane', /lane is bottom or top/.test(tLaneBad));
   const tPin = textDoc('card A:\n  x: 500\n  y: 300\ncard B\nA -> B');
   const tWide = textDoc('card A:\n  w: 320\ncard B\nA -> B');
   ok('text layout honours a lone width',

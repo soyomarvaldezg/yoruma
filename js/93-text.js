@@ -9,6 +9,7 @@ const TEXT_KINDS = {
 };
 const SHAPE_PROPS = new Set(['sub','brand','icon','anim','speed','tint','band','solid','dash','stroke','sharp','size','fillmode','color','fill','align','x','y','w','h']);
 const TEXT_DIRS = new Set(['right','down']);
+const TEXT_LANES = new Set(['bottom','top']);
 const TEXT_GAPX = 76, TEXT_GAPY = 44, TEXT_ZGAP = 36, TEXT_ZPAD = 24, TEXT_ZTOP = 44, TEXT_ZBOT = 26,
       TEXT_TITLEW = 12.5, TEXT_ORIGIN = 32;
 
@@ -171,12 +172,14 @@ function parseText(src){
         parent.props.theme = value;
         return;
       }
-      if (!['dir','color','fill','band','solid','dash'].includes(key))
+      if (!['dir','color','fill','band','solid','dash','lane'].includes(key))
         throw textErr(no, parent.scope === 'zone'
-          ? 'unknown property “' + key + '” (zones take dir, color, fill, band, solid, dash)'
+          ? 'unknown property “' + key + '” (zones take dir, color, fill, band, solid, dash, lane)'
           : 'unknown setting “' + key + '”');
       if (key === 'dir'){
         if (!TEXT_DIRS.has(value)) throw textErr(no, 'dir is right or down');
+      } else if (key === 'lane'){
+        if (!TEXT_LANES.has(value)) throw textErr(no, 'lane is bottom or top');
       } else if (key === 'band' || key === 'solid' || key === 'dash'){
         parent.props[key] = textBool(value, no, key);
         return;
@@ -399,8 +402,40 @@ function textSize(s, rootDir, byId, links){
 function buildTextDoc(model){
   const rootDir = model.dir;
   model.shapes.forEach(s => textSize(s, rootDir, model.byId, model.links));
-  const top = model.root.children.filter(c => !(c.props.x != null && c.props.y != null));
-  textPack(top, model.links, rootDir, model.byId);
+  const unpinned = c => !(c.props.x != null && c.props.y != null);
+  const laneOf = s => s.kind === 'zone' && unpinned(s) ? s.props.lane : null;
+  const topAll = model.root.children.filter(unpinned);
+  const lanes = {
+    bottom: topAll.filter(s => laneOf(s) === 'bottom'),
+    top: topAll.filter(s => laneOf(s) === 'top')
+  };
+  const top = topAll.filter(s => !laneOf(s));
+  const bb = textPack(top, model.links, rootDir, model.byId);
+  /* Lane zones skip the ranking: they stretch to the width of the spine and
+     hang below or above it, so a cross-cutting plane reads as a full-width
+     band instead of a rank at the head of the flow. */
+  const laneW = Math.max(bb.w,
+    ...lanes.bottom.map(s => s._w), ...lanes.top.map(s => s._w));
+  const stretch = s => {
+    const extra = laneW - s._w;
+    if (extra <= 0) return;
+    const kids = s.children.filter(unpinned);
+    s._w = laneW;
+    if (!kids.length) return;
+    const row = kids.every(c => Math.abs(c.rel.y - kids[0].rel.y) < 1);
+    if (!row) return;
+    if (kids.length === 1){ kids[0].rel.x += extra / 2; return; }
+    const by = [...kids].sort((a, b) => a.rel.x - b.rel.x);
+    by.forEach((c, i) => { c.rel.x += extra * i / (by.length - 1); });
+  };
+  let below = bb.h + TEXT_ZGAP;
+  lanes.bottom.forEach(s => {
+    stretch(s); s.rel = { x: 0, y: below }; below += s._h + TEXT_ZGAP;
+  });
+  let above = -TEXT_ZGAP;
+  lanes.top.forEach(s => {
+    stretch(s); s.rel = { x: 0, y: above - s._h }; above = s.rel.y - TEXT_ZGAP;
+  });
   const place = (s, ox, oy) => {
     if (s.props.x != null && s.props.y != null){ s._x = s.props.x; s._y = s.props.y; }
     else { s._x = ox + s.rel.x; s._y = oy + s.rel.y; }
@@ -422,6 +457,7 @@ function buildTextDoc(model){
     if (p.anim) n.anim = p.anim;
     if (p.speed != null && p.speed !== 1) n.speed = p.speed;
     if (p.band) n.band = true;
+    if (p.lane) n.lane = p.lane;
     if (p.solid) n.solid = true;
     if (p.dash) n.dash = true;
     if (p.sharp) n.sharp = true;
@@ -582,6 +618,7 @@ function docToText(doc){
     if (zone){
       if (n.solid) prop(depth, 'solid', 'true');
       if (n.band) prop(depth, 'band', 'true');
+      if (n.lane) prop(depth, 'lane', n.lane);
     } else {
       if (textValue(n.sub)) prop(depth, 'sub', textValue(n.sub));
       const icon = textIconName(n.logo);
