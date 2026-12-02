@@ -478,9 +478,21 @@ function buildTextDoc(model){
   };
   model.root.children.forEach(emit);
 
+  /* With a theme active an arrow wears its source's hue: the shape's own
+     colour first, then the zone it lives in (the phase), then the role tone.
+     That answers "where does this come from" without hand-painting arrows;
+     an explicit arrow colour still wins. */
+  const nodeColor = new Map(nodes.map(n => [n.id, n.color]));
+  const sourceHue = id => {
+    for (let s = model.byId.get(id); s; s = s.parent)
+      if (s.props && s.props.color) return s.props.color;
+    return nodeColor.get(id) || null;
+  };
+
   const links = model.links.map((l, i) => {
     const out = { id: 'e' + (i + 1), from: l.fromId, to: l.toId, label: l.label,
-      color: l.color || null, motion: l.motion || null, bends: l.bends || [] };
+      color: l.color || (theme && sourceHue(l.fromId)) || null,
+      motion: l.motion || null, bends: l.bends || [] };
     if (!l.head) out.head = false;
     if (l.dash) out.dash = true;
     return out;
@@ -595,9 +607,30 @@ function docToText(doc){
 
   /* `theme: data` is worth keeping only when the canvas is exactly what the
      theme paints: every role tone in place, and no colour on the kinds the
-     theme leaves alone. One hand-picked colour means the colours are the news. */
+     theme leaves alone. One hand-picked colour means the colours are the
+     news. Zones are painted per phase by design, so their colour — and an
+     arrow wearing its source's hue — never breaks the theme. */
+  const innerZoneOf = n => {
+    let best = null;
+    zones.forEach(z => {
+      if (z === n || n.x < z.x || n.y < z.y ||
+          n.x + n.w > z.x + z.w || n.y + n.h > z.y + z.h) return;
+      if (!best || z.w * z.h < best.w * best.h) best = z;
+    });
+    return best;
+  };
+  const srcHue = id => {
+    const n = all.find(x => x.id === id);
+    if (!n) return null;
+    if (n.color && TEXT_TONES[n.kind] !== n.color) return n.color;
+    const z = innerZoneOf(n);
+    if (z && z.color) return z.color;
+    return n.color || null;
+  };
   const themed = shapes.length > 0 &&
-    shapes.every(n => TEXT_TONES[n.kind] ? n.color === TEXT_TONES[n.kind] : !n.color);
+    shapes.every(n => n.kind === 'zone'
+      ? true
+      : TEXT_TONES[n.kind] ? n.color === TEXT_TONES[n.kind] : !n.color);
   if (themed) out.push('theme: data');
 
   shapes.forEach(n => {
@@ -656,14 +689,17 @@ function docToText(doc){
     const a = nameOf.get(l.from), b = nameOf.get(l.to);
     if (!a || !b) return;
     const back = l.to + '>' + l.from;
-    const plain = !l.label && !l.color && !l.dash && !l.motion &&
+    /* A themed arrow already wears its source's hue; writing that colour out
+       would pin it and bloat the file with news that is not news. */
+    const ownColor = themed && l.color === srcHue(l.from) ? null : l.color;
+    const plain = !l.label && !ownColor && !l.dash && !l.motion &&
       !(l.bends && l.bends.length);
     if (plain && twoWay.has(back)) return;
     const arrow = l.head === false ? '--' : (l.headStart ? '<->' : '->');
     if (l.headStart) twoWay.add(l.from + '>' + l.to);
     const label = textValue(l.label).replace(/<->|->|--/g, '→');
     out.push(a + ' ' + arrow + ' ' + b + ':' + (label ? ' ' + label : ''));
-    if (l.color) out.push('  color: ' + l.color);
+    if (ownColor) out.push('  color: ' + ownColor);
     if (l.dash) out.push('  dash: true');
     if (l.motion && l.motion !== 'off') out.push('  motion: ' + l.motion);
     (l.bends || []).forEach(b =>

@@ -155,9 +155,11 @@ represents:
   two arrows at most: the real-time path of the diagram (a stream feeding a processor, the
   request path being discussed). Never put live on more than one arrow per zone.
 
-Colour conventions on arrows: leave them neutral; use explicit `color:` only for meaning —
-gray for deprecated/retiring paths, red (`#E03131`) for alerts or failure paths, the source
-role's tone when the arrow *is* that pipeline's payload (e.g. orange from a queue).
+Colour conventions on arrows: with `theme: data` an arrow already wears its
+source's hue — the shape's own `color:`, else the phase zone it sits in, else the
+role tone — so leave arrows uncoloured and use explicit `color:` only to override
+that for meaning: gray (`#657486`) for deprecated/retiring paths, red (`#E03131`)
+for alerts or failure paths.
 
 `theme: data` already colours shapes by role, so prefer the theme over hand-picking shape
 colours, and add `color:` only where it carries meaning.

@@ -2057,6 +2057,21 @@ if (/[?&]test/.test(location.search)){
   ok('theme data tones shapes by kind',
      thDb.color === '#099268' && thQ.color === '#F76707' && thCard.color === null &&
      textDoc('db Orders\ncard Card A\nOrders -> Card A').nodes[0].color === null);
+  const tHue = textDoc(
+    'theme: data\nzone Phase:\n  color: "#4C9AF5"\n  card Src\n' +
+    'db Plain\nqueue Q\nSrc -> Plain\nQ -> Plain\nSrc -> Q:\n  color: "#E03131"');
+  ok('a themed arrow wears its source hue',
+     tHue.links[0].color === '#4C9AF5' &&
+     tHue.links[1].color === '#F76707' &&
+     tHue.links[2].color === '#E03131' &&
+     textDoc('db Store\ncard Box\nStore -> Box').links[0].color === null);
+  ok('a themed export keeps the theme and drops inherited arrow colours', (() => {
+    const back = docToText(parseDoc(JSON.stringify(tHue))).text;
+    return /theme: data/.test(back) &&
+      !/Src -> Plain:\n  color/.test(back) &&
+      !/Q -> Plain:\n  color/.test(back) &&
+      /Src -> Q:\n  color: #E03131/.test(back);
+  })());
   let thBad = 0;
   try { parseText('theme: neon\ncard A'); } catch (e){ thBad++; }
   ok('theme rejects unknown palettes', thBad === 1);
