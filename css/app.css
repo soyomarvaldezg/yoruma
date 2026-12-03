@@ -266,6 +266,9 @@
   @keyframes march{to{stroke-dashoffset:-56}}
   .march{stroke-dasharray:8 6; animation:march 1.4s linear infinite}
   .march.rev{animation-direction:reverse}
+  /* Presenting is a still picture: endless motion reads as a flicker on the
+     dimmed canvas, so the marching dashes hold their pose. */
+  body.present .march{animation-play-state:paused}
 
   .zoombar{
     position:absolute; left:12px; bottom:12px; display:flex; gap:2px;

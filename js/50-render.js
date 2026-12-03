@@ -25,6 +25,7 @@ function tick(now){
 }
 function tickFrame(now){
   if (!motionEls.length || document.hidden) return;
+  if (document.body.classList.contains('present')) return;
   motionEls.forEach(m => {
     const t = (now * m.speed + m.phase) % 1;
     const p = m.path.getPointAtLength((m.dir < 0 ? 1 - t : t) * m.len);
@@ -301,7 +302,10 @@ function render(){
   })));
 
   motionEls = [];
-  if (!lite) drawn.forEach(({ link, d, mode, col }) => {
+  /* Presenting is a still picture: a dot crawling over a dimmed canvas reads
+     as a flicker, so the ambient motion only runs while editing. */
+  const still = document.body.classList.contains('present');
+  if (!lite && !still) drawn.forEach(({ link, d, mode, col }) => {
     if (mode !== 'dots' && mode !== 'both') return;
     const c = mk('circle', { r:'2.8', opacity:'0',
       fill: col || FIBER, class:'ui' });
@@ -317,7 +321,7 @@ function render(){
       base: S.dotSize * Math.max(0.85, Math.min(1.5, lw / 1.5)),
       seed:(hash(link.id)%97)/97 });
   });
-  if (!lite) liveQ.forEach(({ el, halo, dir }) => {
+  if (!lite && !still) liveQ.forEach(({ el, halo, dir }) => {
     const len = el.getTotalLength();
     if (!len) return;
     const tail = Math.round(Math.max(18, len * 0.16));
@@ -439,6 +443,13 @@ function render(){
   }
 
   document.body.dataset.tool = S.tool;
+  /* SMIL loops (tiles) freeze with the rest of the ambient motion while
+     presenting; the SVG timeline is unpaused again on exit. */
+  const svg = viewport.ownerSVGElement;
+  if (svg && svg.pauseAnimations){
+    if (document.body.classList.contains('present')) svg.pauseAnimations();
+    else svg.unpauseAnimations();
+  }
   syncHud();
   syncTracebar();
   /* The style bar is docked first: the loop strip has to see it to stay clear. */

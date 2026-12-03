@@ -1567,6 +1567,26 @@ if (/[?&]test/.test(location.search)){
   window.dispatchEvent(new KeyboardEvent('keydown', { key:'P', shiftKey:true }));
   const keyOff = !document.body.classList.contains('present');
   ok('Shift+P toggles present mode', keyOn && keyOff);
+  const keepPMN = nodes, keepPML = links;
+  nodes = [
+    { id:'pm1', kind:'box', title:'P1', sub:'', color:null, tcolor:null,
+      scolor:null, fs:1, x:0, y:0, w:180, h:90 },
+    { id:'pm2', kind:'box', title:'P2', sub:'', color:null, tcolor:null,
+      scolor:null, fs:1, x:400, y:0, w:180, h:90 }];
+  links = [
+    { id:'pml1', from:'pm1', to:'pm2', label:'', color:null, motion:'dots', bends:[] },
+    { id:'pml2', from:'pm2', to:'pm1', label:'', color:null, motion:'dashes', bends:[] }];
+  render();
+  const dotsEdit = motionEls.length;
+  setPresent(true);
+  const dotsPresent = motionEls.length;
+  const marchPaused = Array.from(document.querySelectorAll('#viewport path.march'))
+    .every(p => getComputedStyle(p).animationPlayState === 'paused');
+  setPresent(false);
+  const dotsBack = motionEls.length;
+  nodes = keepPMN; links = keepPML; render();
+  ok('present mode stills the ambient motion',
+     dotsEdit === 1 && dotsPresent === 0 && dotsBack === 1 && marchPaused);
   setPresent(true);
   const advBefore = presentIndex;
   const lasersBefore = stage.querySelectorAll('path.laser').length;
