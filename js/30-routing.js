@@ -12,7 +12,9 @@ function anchors(a, b, l){
   if (l && l.toSide){ p2 = edgePoint(b, l.toSide, l.toT); if (l.toSide === 'n' || l.toSide === 's') dir = 'v'; }
   return { dir, p1, p2 };
 }
-const obst = () => nodes.filter(n => n.kind !== 'zone');
+/* Zones and step frames are frames of reference, not walls: routing runs right
+   through them. A step drawn around a whole subgraph must not reroute it. */
+const obst = () => nodes.filter(n => n.kind !== 'zone' && n.kind !== 'frame');
 function vCross(x, y1, y2, a, b){
   const lo = Math.min(y1,y2), hi = Math.max(y1,y2);
   return obst().some(n => n !== a && n !== b &&

@@ -420,6 +420,22 @@ if (/[?&]test/.test(location.search)){
      [[400,150],[250,320],[600,250]].every(([x, y]) =>
        cornerPath.some(p => Math.abs(p[0] - x) < 0.5 && Math.abs(p[1] - y) < 0.5)));
 
+  /* A step wraps a subgraph in a frame. Frames are not walls, so the arrows
+     must take the same path with the step as without it. */
+  const keepRouteN = nodes;
+  const frA = { id:'fra', kind:'box', title:'A', sub:'', color:null, tcolor:null,
+    scolor:null, fs:1, x:100, y:100, w:160, h:90 };
+  const frB = { id:'frb', kind:'box', title:'B', sub:'', color:null, tcolor:null,
+    scolor:null, fs:1, x:700, y:420, w:160, h:90 };
+  nodes = [frA, frB];
+  const noFramePath = route(frA, frB, null, null);
+  nodes = [frA, frB, { id:'fr1', kind:'frame', title:'Step 1', members:['fra','frb'],
+    x:60, y:60, w:860, h:520, step:1, color:null, tcolor:null, scolor:null, fs:1 }];
+  const withFramePath = route(frA, frB, null, null);
+  nodes = keepRouteN;
+  ok('a step frame does not reroute the arrows that cross it',
+     JSON.stringify(noFramePath) === JSON.stringify(withFramePath));
+
   const bendsDoc = parseDoc(JSON.stringify({ format:'yoruma', version:1, nodes:[bendA, bendB],
     links:[
       { id:'kb', from:'ba', to:'bb', bends:[{x:400,y:150},{x:250,y:320}] },
