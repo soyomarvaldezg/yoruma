@@ -385,7 +385,8 @@ Stores are green, queues orange, files blue, services and dashboards indigo,
 agents purple, people and clouds grey.
 An explicit `color:` wins.
 Arrows wear their source's hue too: the shape's own colour, else the colour of
-the zone it lives in, else the role tone. An explicit arrow `color:` overrides.
+the zone it lives in, else (under the theme) the role tone. An explicit arrow
+`color:` overrides.
 
 yoruma places every shape with a deterministic packer. The packer ranks shapes
 by their arrows. It slides each shape toward its neighbours, then centres the ranks.

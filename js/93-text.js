@@ -478,8 +478,8 @@ function buildTextDoc(model){
   };
   model.root.children.forEach(emit);
 
-  /* With a theme active an arrow wears its source's hue: the shape's own
-     colour first, then the zone it lives in (the phase), then the role tone.
+  /* An arrow wears its source's hue: the shape's own colour first, then the
+     zone it lives in (the phase), then — with a theme active — the role tone.
      That answers "where does this come from" without hand-painting arrows;
      an explicit arrow colour still wins. */
   const nodeColor = new Map(nodes.map(n => [n.id, n.color]));
@@ -491,7 +491,7 @@ function buildTextDoc(model){
 
   const links = model.links.map((l, i) => {
     const out = { id: 'e' + (i + 1), from: l.fromId, to: l.toId, label: l.label,
-      color: l.color || (theme && sourceHue(l.fromId)) || null,
+      color: l.color || sourceHue(l.fromId) || null,
       motion: l.motion || null, bends: l.bends || [] };
     if (!l.head) out.head = false;
     if (l.dash) out.dash = true;
@@ -689,9 +689,9 @@ function docToText(doc){
     const a = nameOf.get(l.from), b = nameOf.get(l.to);
     if (!a || !b) return;
     const back = l.to + '>' + l.from;
-    /* A themed arrow already wears its source's hue; writing that colour out
+    /* An arrow already wears its source's hue; writing that colour out
        would pin it and bloat the file with news that is not news. */
-    const ownColor = themed && l.color === srcHue(l.from) ? null : l.color;
+    const ownColor = l.color === srcHue(l.from) ? null : l.color;
     const plain = !l.label && !ownColor && !l.dash && !l.motion &&
       !(l.bends && l.bends.length);
     if (plain && twoWay.has(back)) return;

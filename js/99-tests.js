@@ -2065,6 +2065,11 @@ if (/[?&]test/.test(location.search)){
      tHue.links[1].color === '#F76707' &&
      tHue.links[2].color === '#E03131' &&
      textDoc('db Store\ncard Box\nStore -> Box').links[0].color === null);
+  const tHuePlain = textDoc(
+    'zone Phase:\n  color: "#4C9AF5"\n  card Src\ncard Dst\nSrc -> Dst');
+  ok('an arrow inherits an explicit zone hue without the theme',
+     tHuePlain.links[0].color === '#4C9AF5' &&
+     !/Src -> Dst:\n  color/.test(docToText(parseDoc(JSON.stringify(tHuePlain))).text));
   ok('a themed export keeps the theme and drops inherited arrow colours', (() => {
     const back = docToText(parseDoc(JSON.stringify(tHue))).text;
     return /theme: data/.test(back) &&
