@@ -25,8 +25,8 @@ dir: right
 theme: data
 
 zone Raw:
-  color: "#F6B26B"
-  fill: "#F6B26B"
+  color: "#099268"
+  fill: "#099268"
   card Landing:
     sub: unmodified
   card Arrival checks:
@@ -46,6 +46,8 @@ db DuckDB:
 
 zone Operate:
   lane: bottom
+  color: "#6741D9"
+  fill: "#6741D9"
   card Monitoring:
     sub: nightly checks
 
@@ -115,14 +117,32 @@ duckdb COPY -> DuckDB:
 ## Reading like a data architect
 
 Name the zones after lifecycle stages and let the arrows run left to right:
-**Sources → Ingest → Transform → Serve → Consume**. Put governance, monitoring and
-orchestration in one zone with `lane: bottom`, so they span the foot of the diagram
-instead of landing as a rank beside the sources.
+**Sources → Ingest → Transform → Serve → Consume**. Put governance, metadata, control,
+platform and ML in their own planes with `lane: bottom`, so they span the foot of the
+diagram instead of landing as a rank beside the sources.
 
 **Colour the phases.** With `theme: data` the shapes already carry their role tone; give
-each stage zone a `color:` and a pale `fill:` of the same hue so the lifecycle reads at a
-glance (blue sources, orange ingest, green storage, indigo serve, gray consume, slate for
-the cross-cutting band).
+each stage zone the phase `color:` below and a `fill:` of the same hue, so the lifecycle
+reads at a glance. These follow the enterprise data architecture reference
+(enterprise-data-architecture-reference): one hue per stage, one per plane.
+
+| Stage | Zone `color:` |
+|---|---|
+| Sources | `#657486` gray |
+| Integration / ingestion | `#4DABF7` blue |
+| Enterprise platform / storage | `#099268` green |
+| Serving / delivery | `#74B816` lime |
+| Consumption | `#F76707` orange |
+
+Planes are `lane: bottom` zones, stacked in this order:
+
+| Plane | Zone `color:` |
+|---|---|
+| Metadata and knowledge | `#4263EB` indigo |
+| Governance and trust | `#343A40` charcoal |
+| Control plane | `#6741D9` violet |
+| Platform engineering | `#495057` slate |
+| ML and AI tool chain | `#AE3EC9` grape |
 
 | Stage | Role (`icon:`) | Loop (`anim:`) | State (`icon:` on a tile) |
 |---|---|---|---|
@@ -155,11 +175,11 @@ represents:
   two arrows at most: the real-time path of the diagram (a stream feeding a processor, the
   request path being discussed). Never put live on more than one arrow per zone.
 
-Colour conventions on arrows: with `theme: data` an arrow already wears its
-source's hue — the shape's own `color:`, else the phase zone it sits in, else the
-role tone — so leave arrows uncoloured and use explicit `color:` only to override
-that for meaning: gray (`#657486`) for deprecated/retiring paths, red (`#E03131`)
-for alerts or failure paths.
+Colour conventions on arrows: an arrow already wears its source's hue — the
+shape's own `color:`, else the phase zone it sits in, and with `theme: data`
+also the role tone — so leave arrows uncoloured and use explicit `color:` only
+to override that for meaning: gray (`#657486`) for deprecated/retiring paths,
+red (`#E03131`) for alerts or failure paths.
 
 `theme: data` already colours shapes by role, so prefer the theme over hand-picking shape
 colours, and add `color:` only where it carries meaning.
