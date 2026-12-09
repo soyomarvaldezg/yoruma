@@ -1,0 +1,202 @@
+# Customer 360, drawn over the reference skeleton.
+# Same vocabulary as the reference (guide chapters, inventory boxes, plane names) and the
+# same order; the difference is one axis of colour: how each capability stands in one
+# organisation today. Green available, amber partial with the reason in `sub:`, dashed gray
+# missing (a gap to plan for), pale gray in the reference but not on this flow's path —
+# which is the repo's own "faded" boxes, said with a fill instead of an opacity.
+# The states below are illustrative; the names are the inventory's. The reference lists six
+# capabilities this flow does not use; two are kept, as examples of the fourth state.
+#
+# Render: node tools/yoruma.mjs render docs/example-capabilities.yaml
+title: Customer 360 on the reference architecture
+subtitle: green available · amber partial · dashed gray missing · pale gray not on this path
+dir: right
+theme: data
+
+zone 1 · Sources:
+  dir: right
+  color: "#657486"
+  card SaaS Applications:
+    sub: hosted CRM
+    tint: true
+    color: "#2F9E44"
+  card Applications:
+    sub: ERP, billing
+    tint: true
+    color: "#2F9E44"
+  card Messages & Events:
+    sub: order events only
+    tint: true
+    color: "#F59F00"
+
+zone 2 · Integration:
+  dir: right
+  color: "#657486"
+  card Streaming:
+    sub: Kafka, 12 partitions
+    tint: true
+    color: "#2F9E44"
+  card CDC:
+    sub: 2 of 5 systems
+    tint: true
+    color: "#F59F00"
+  card Event Streaming:
+    tint: true
+    color: "#2F9E44"
+  card Batch Transfer:
+    tint: true
+    color: "#CED4DA"
+
+zone 3 · Storage:
+  dir: right
+  color: "#657486"
+  card Raw:
+    sub: untouched landing
+    tint: true
+    color: "#2F9E44"
+  card Standardized:
+    sub: one naming rule
+    tint: true
+    color: "#2F9E44"
+  card Curated:
+    sub: identity resolved by hand
+    tint: true
+    color: "#F59F00"
+  card Published Datasets:
+    dash: true
+    color: "#ADB5BD"
+
+zone 4 · Processing:
+  dir: right
+  color: "#657486"
+  card Stream Processing:
+    sub: Flink, 40s p99
+    tint: true
+    color: "#2F9E44"
+  card Data Enrichment:
+    sub: geo, no device
+    tint: true
+    color: "#F59F00"
+  card Data Validation:
+    dash: true
+    color: "#ADB5BD"
+
+zone 5 · Serving:
+  dir: right
+  color: "#657486"
+  card Data Products:
+    sub: one product, no SLO
+    tint: true
+    color: "#F59F00"
+  card REST APIs:
+    tint: true
+    color: "#2F9E44"
+  card Semantic Models:
+    dash: true
+    color: "#ADB5BD"
+  card Business Definitions:
+    sub: 12 terms
+    tint: true
+    color: "#F59F00"
+  card SQL Access:
+    tint: true
+    color: "#CED4DA"
+
+zone 6 · Consumption:
+  dir: right
+  color: "#657486"
+  card Data Scientists:
+    tint: true
+    color: "#2F9E44"
+  card Application Teams:
+    tint: true
+    color: "#2F9E44"
+  card Operational Applications:
+    sub: read-only today
+    tint: true
+    color: "#F59F00"
+  card Embedded Analytics:
+    dash: true
+    color: "#ADB5BD"
+  card Business Users:
+    tint: true
+    color: "#CED4DA"
+
+zone Metadata & Knowledge:
+  lane: bottom
+  color: "#657486"
+  card Enterprise Catalog:
+    sub: 40% of datasets scanned
+    tint: true
+    color: "#F59F00"
+  card Data Lineage:
+    dash: true
+    color: "#ADB5BD"
+  card Business Glossary:
+    sub: owned by one team
+    tint: true
+    color: "#F59F00"
+
+zone Governance & Trust:
+  lane: bottom
+  color: "#657486"
+  card Data Quality:
+    sub: 3 checks, no ownership
+    tint: true
+    color: "#F59F00"
+  card Data Privacy:
+    dash: true
+    color: "#ADB5BD"
+  card Identity & Authentication:
+    sub: SSO in place
+    tint: true
+    color: "#2F9E44"
+
+zone Control Plane:
+  lane: bottom
+  color: "#657486"
+  card Access Management:
+    sub: role based
+    tint: true
+    color: "#2F9E44"
+  card Data Contracts Enforcement:
+    dash: true
+    color: "#ADB5BD"
+  card Workflow & Orchestration:
+    sub: cron, no retries
+    tint: true
+    color: "#F59F00"
+
+zone Platform Engineering:
+  lane: bottom
+  color: "#657486"
+  card CI/CD & DevOps:
+    sub: one repo, no gates
+    tint: true
+    color: "#F59F00"
+  card Observability & Monitoring:
+    sub: dashboards, no alerts
+    tint: true
+    color: "#F59F00"
+  card Infrastructure as Code:
+    dash: true
+    color: "#ADB5BD"
+
+zone ML & AI Tool Chain:
+  lane: bottom
+  color: "#657486"
+  card Feature Store:
+    tint: true
+    color: "#CED4DA"
+  card Model Registry:
+    tint: true
+    color: "#CED4DA"
+  card Model Serving:
+    tint: true
+    color: "#CED4DA"
+
+1 · Sources -> 2 · Integration:
+2 · Integration -> 3 · Storage:
+3 · Storage -> 4 · Processing:
+4 · Processing -> 5 · Serving:
+5 · Serving -> 6 · Consumption:

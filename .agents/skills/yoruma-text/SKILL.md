@@ -98,6 +98,11 @@ duckdb COPY -> DuckDB:
   zone paints it as a pale wash, which is how subnet/VPC lanes get their tint. `lane: bottom`
   (or `top`) lifts the zone out of the flow: it stretches to the spine's width and hangs under
   (or over) every rank — that is how a cross-cutting plane reads as a full-width band.
+  List a plane's capabilities as a plain, unlinked list with **no `dir:`**: they pack as one rank,
+  and the stretch spreads that row from edge to edge (a lone child is centred). `dir: right`
+  turns the row into a column jammed against the left edge and the band stops stretching, and
+  arrows between a plane's own children rank them into several rows and break it the same way.
+  The widest plane row sets the canvas width, so keep those rows to a few short cards.
 - **Document props** at the top: `title:`, `subtitle:`, `dir: right|down`, `theme: data`
   (role tones by kind: stores green, queues orange, files blue, services and dashboards
   indigo, agents purple, people/clouds/shields gray; explicit `color:` still wins).
@@ -157,6 +162,46 @@ Planes are `lane: bottom` zones, stacked in this order:
 - `throttle` is "working but limited"; `saturated` is the outcome. `down` means nothing
   runs, so it never gets a loop.
 - Two loops per diagram at most. Everything else is a card or a state.
+
+## Capability maps: colouring what exists today
+
+Colour a card by how much of that capability exists **only on a picture of the current state**
+(brownfield: "what this pipeline uses today"). On a target picture — recommended, to-be,
+greenfield — do not colour by capability: nothing exists yet, so every card would read "missing"
+and the map looks like a failure instead of a plan. Keep the phase colours there, and when the
+gap is what the reader needs, write the current-state and the target file over the same skeleton
+so the two are compared side by side.
+
+| State (EN / ES) | Props | Reads as |
+|---|---|---|
+| Available / Disponible | `tint: true` + `color: "#2F9E44"` | exists and is in use |
+| Partial / Parcial | `tint: true` + `color: "#F59F00"` | exists, covers part of it |
+| Not available / No disponible | `dash: true` + `color: "#ADB5BD"` | missing (white card, dashed gray) |
+| Not applicable / No aplica | `tint: true` + `color: "#CED4DA"` | out of scope for this domain |
+
+- One language per diagram: labels in English or in Spanish, never both in one picture. The props
+  do not change with the language.
+- Put the reason in `sub:` (`sub: solo lotes diarios`, `sub: sin adopción`), never in the state
+  name. A qualifier such as "not available (big gap)" repeats what the colour already says.
+- No legend band: give the key once in `subtitle:` (`verde disponible · ámbar parcial · gris no
+  disponible`) and spend the canvas on capabilities, not on a full-width plane that explains three
+  colours.
+- "Unused" is adoption, not availability: a capability that exists and nobody uses is Available
+  with `sub: sin adopción`. It does not earn a colour of its own.
+- **Layers are neutral; all colour belongs to the state, and only on cards.** Give every stage
+  and plane zone the same gray outline (`color: "#657486"`, no `fill:`), so a layer reads from its
+  name and its order (`1 · Sources`, `2 · Integration`) and never from a hue. No colour is then
+  shared between the two meanings and nothing competes with a state. Red `#E03131` replaces the
+  missing-state gray when the absence should alarm the room, in place of it, not beside it.
+- `docs/example-capabilities.yaml` is the example to copy: one flow mapped over a published
+  reference architecture, stage zones, cross-cutting planes in unlinked rows, one state per card
+  with the reason in `sub:`, and the state key in the subtitle.
+- **A reference architecture is a superset: never redraw its poster.** When the source is a
+  published reference (a vendor-neutral inventory with tens of boxes), pick **one flow** through
+  it and map only the capabilities that flow touches — 30 cards or so. Keep the source's own
+  stage and capability names verbatim, mark the boxes the source says the flow does not use as
+  Not applicable, and name the flow in the `title:` so nobody reads the map as the whole
+  architecture. The `subtitle:` stays free for the state key.
 
 ## Motion and dash conventions (use these by default)
 
