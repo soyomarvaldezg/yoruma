@@ -287,12 +287,29 @@ function textPack(members, links, dir, byId){
   const adj = new Map(members.map(m => [m.id, []]));
   const indeg = new Map(members.map(m => [m.id, 0]));
   edges.forEach(([a, b]) => { adj.get(a.id).push(b.id); indeg.set(b.id, indeg.get(b.id) + 1); });
+  const decl = new Map(members.map((m, i) => [m.id, i]));
+  const preds = new Map(members.map(m => [m.id, []]));
+  edges.forEach(([a, b]) => preds.get(b.id).push(a.id));
+  const done = new Set();
+  const placed = id => preds.get(id).filter(p => done.has(p)).length;
   const queue = members.filter(m => !indeg.get(m.id)).map(m => m.id);
-  while (queue.length){
-    const u = queue.shift();
+  /* A rejection path pointing upstream closes a cycle the queue cannot
+     drain, which would leave the stalled members at rank 0 and stack the
+     spine on top of itself. Break the cycle at the stalled member whose
+     upstream is already settled — most placed predecessors, then fewest
+     waiting ones — and skip edges into members already placed so the back
+     edge never shoves ranks around. */
+  while (queue.length || done.size < members.length){
+    const u = queue.length ? queue.shift()
+      : members.filter(m => !done.has(m.id))
+        .sort((a, b) => (placed(b.id) - placed(a.id)) ||
+          (indeg.get(a.id) - indeg.get(b.id)) ||
+          (decl.get(a.id) - decl.get(b.id)))[0].id;
+    done.add(u);
     for (const v of adj.get(u)){
-      rank.set(v, Math.max(rank.get(v), rank.get(u) + 1));
       indeg.set(v, indeg.get(v) - 1);
+      if (done.has(v)) continue;
+      rank.set(v, Math.max(rank.get(v), rank.get(u) + 1));
       if (!indeg.get(v)) queue.push(v);
     }
   }

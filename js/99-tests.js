@@ -2077,6 +2077,21 @@ if (/[?&]test/.test(location.search)){
   let tLaneBad = '';
   try { parseText('zone Z:\n  lane: sideways\n  card A'); } catch (e){ tLaneBad = e.message; }
   ok('text parser rejects a bad lane', /lane is bottom or top/.test(tLaneBad));
+  const tBack = textDoc(
+    'zone A:\n  card a1:\nzone B:\n  card b1:\nzone C:\n  card c1:\n' +
+    'a1 -> b1:\nb1 -> c1:\nc1 -> a1:');
+  const bkA = tBack.nodes.find(n => n.title === 'a1');
+  const bkB = tBack.nodes.find(n => n.title === 'b1');
+  const bkC = tBack.nodes.find(n => n.title === 'c1');
+  ok('a back edge does not collapse the ranks behind it',
+     bkA.x < bkB.x && bkB.x < bkC.x);
+  const tEnter = textDoc(
+    'card B\ncard A\ncard X\nX -> A:\nA -> B:\nB -> A:');
+  const enX = tEnter.nodes.find(n => n.title === 'X');
+  const enA = tEnter.nodes.find(n => n.title === 'A');
+  const enB = tEnter.nodes.find(n => n.title === 'B');
+  ok('a chain into a cycle keeps its own order',
+     enX.x < enA.x && enA.x < enB.x);
   const tDrift = textDoc(
     'zone Fuentes:\n  card Gen\n  file A\n  file B\n  file C\n' +
     'Gen -> A\nGen -> B\nGen -> C');
