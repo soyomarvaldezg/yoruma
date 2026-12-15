@@ -28,7 +28,7 @@ function loadDemo(){
     id:'k'+(uid++), from:a, to:b, color:null, motion:null, label:'', bends:[]
   }));
   S.selNodes = []; S.selLinks = [];
-  undoStack.length = 0; redoStack.length = 0;
+  clearHistory();
 }
 function snapshot(){
   undoStack.push(JSON.stringify({ nodes, links }));
@@ -54,6 +54,27 @@ function redo(){
   nodes = d.nodes; links = d.links;
   S.selNodes = []; S.selLinks = [];
   render();
+}
+
+/* Undo is the history of one page. Each page keeps its own stacks, swapped in
+   when it opens, so an undo in the open page can never write another page's
+   shapes into it and autosave can never persist the mix. */
+const pageHist = new WeakMap();
+function stashHistory(){
+  const p = pageById(pageId);
+  if (p) pageHist.set(p, { undo: undoStack.slice(), redo: redoStack.slice() });
+}
+function useHistory(p){
+  const h = p ? pageHist.get(p) : null;
+  undoStack.length = 0;
+  redoStack.length = 0;
+  if (h){ undoStack.push(...h.undo); redoStack.push(...h.redo); }
+}
+function clearHistory(){
+  const p = pageById(pageId);
+  if (p) pageHist.delete(p);
+  undoStack.length = 0;
+  redoStack.length = 0;
 }
 
 /* ---------- pages ---------- */
@@ -191,6 +212,7 @@ function movePageBy(id, delta){
 
 function duplicatePage(id){
   syncPage();
+  stashHistory();
   const src = pageById(id || pageId);
   const p = {
     id:'p' + (++uid),
@@ -202,6 +224,7 @@ function duplicatePage(id){
   pages.push(p);
   pageId = p.id;
   nodes = p.nodes; links = p.links;
+  useHistory(p);
   S.selNodes = []; S.selLinks = [];
   compare = { from: src.id }; deltaView = null; trace = null;
   render(); renderPages(); save();
@@ -322,10 +345,12 @@ function switchPage(id){
   if (id === pageId) return;
   compare = null; deltaView = null; trace = null;
   syncPage();
+  stashHistory();
   const p = pageById(id);
   pageId = p.id;
   nodes = p.nodes;
   links = p.links;
+  useHistory(p);
   S.selNodes = []; S.selLinks = [];
   hoverId = null; lastHit = { id:null, t:0 };
   inked = inked; // ink is global, not per page
@@ -338,11 +363,13 @@ function switchPage(id){
 function addPage(name){
   compare = null; deltaView = null; trace = null;
   syncPage();
+  stashHistory();
   const p = { id:'p' + (++uid), name: (name || ('Page ' + (pages.length + 1))).slice(0, 40),
     nodes:[], links:[], view:null };
   pages.push(p);
   pageId = p.id;
   nodes = []; links = [];
+  useHistory(p);
   S.selNodes = []; S.selLinks = [];
   render(); renderPages(); fit(); save();
   return p;
@@ -358,6 +385,7 @@ function deletePage(id){
   if (pageId === p.id){
     pageId = pages[0].id;
     nodes = pages[0].nodes; links = pages[0].links;
+    useHistory(pages[0]);
     S.selNodes = []; S.selLinks = [];
     render();
     if (pages[0].view){ view.x = pages[0].view.x; view.y = pages[0].view.y; view.k = pages[0].view.k; applyView(); }

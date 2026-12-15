@@ -226,7 +226,7 @@ function importText(text, name, label, quiet){
   tabConflict = false;
   const tb = document.getElementById('tab-warn');
   if (tb) tb.classList.remove('on');
-  undoStack.length = 0;
+  clearHistory();
   snapshot();
   let saved = false;
   try { saved = loadDoc(doc); }

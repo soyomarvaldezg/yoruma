@@ -959,6 +959,51 @@ if (/[?&]test/.test(location.search)){
   ok('pages survive the document round-trip',
      pageDoc.pages.length === 2 && pageDoc.page === pageId &&
      pageDoc.pages.some(p => p.nodes.some(n => n.id === 'ip1')));
+
+  /* Undo is history of one page. Switching pages must not carry it over: an
+     undo in the open page used to restore the other page's shapes into it, and
+     autosave then persisted the mix. */
+  const undoPage = pageId;
+  const undoNodes = nodes, undoLinks = links;
+  const undoIds = nodes.map(n => n.id).join();
+  snapshot();
+  const undoShape = { id:'undoA1', kind:'box', title:'Undo A', sub:'', color:null,
+    tcolor:null, scolor:null, fs:1, x:100, y:600, w:180, h:100 };
+  nodes.push(undoShape);
+  switchPage(openPage);
+  const otherIds = nodes.map(n => n.id).join();
+  undo();
+  ok('undo on another page leaves that page alone',
+     pageId === openPage && nodes.map(n => n.id).join() === otherIds);
+  redo();
+  ok('redo on another page leaves that page alone',
+     pageId === openPage && nodes.map(n => n.id).join() === otherIds);
+  switchPage(undoPage);
+  ok('the page that recorded the undo keeps its own shapes',
+     pageId === undoPage && nodes.some(n => n.id === 'undoA1'));
+  ok('the other page was not overwritten',
+     pageById(openPage).nodes.map(n => n.id).join() === otherIds);
+  undo();
+  ok('undo still undoes the page it belongs to',
+     pageId === undoPage && nodes.map(n => n.id).join() === undoIds);
+  addPage('Undo new');
+  const borrowedPage = pageId;
+  undo();
+  ok('a new page borrows no undo history',
+     pageId === borrowedPage && nodes.length === 0);
+  deletePage(borrowedPage);
+  ok('deleting that page returns to the one holding history', pageId === undoPage);
+
+  /* Undo swaps the node array for fresh objects; put the page back exactly as
+     the rest of the suite holds it, or later tests read stale shapes. */
+  const undoAt = undoNodes.indexOf(undoShape);
+  if (undoAt >= 0) undoNodes.splice(undoAt, 1);
+  nodes = undoNodes; links = undoLinks;
+  const undoPageObj = pageById(undoPage);
+  undoPageObj.nodes = undoNodes;
+  undoPageObj.links = undoLinks;
+  render(); saveNow(true);
+
   window.dispatchEvent(new KeyboardEvent('keydown', { key:'ArrowRight', altKey:true }));
   ok('option-arrow moves between pages', pageId !== keepPageId);
   addPage('Scratch');

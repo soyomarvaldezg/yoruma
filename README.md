@@ -89,7 +89,7 @@ decision back to auto.
   The page strip sits at the top-left of the canvas.
   Click a page to open it. Double-click to rename it. Click `×` to delete it.
   Drag a tab to reorder the pages; `⌥⇧←` and `⌥⇧→` move the open page.
-  Each page keeps its own shapes, arrows and zoom.
+  Each page keeps its own shapes, arrows, zoom and undo history.
   `⧉` duplicates the current page, keeps its shape ids, and starts comparing the
   copy against the page it came from. `⇄` switches the baseline or exits. Unchanged shapes
   recede to grey; the rest keep their own colours under an amber or green halo
