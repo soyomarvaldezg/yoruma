@@ -315,8 +315,8 @@ It needs no positions. Files are in `docs/`:
 - `example-blocks.yaml` — the whole Blocks palette as text.
 - `example-loops.yaml` — icon cards, two loop tiles and a `speed:` change.
 - `example-capabilities.yaml` — a capability map of one flow over a published reference
-  architecture: available, partial, missing and out-of-scope cards, with the cross-cutting planes
-  spreading their rows edge to edge.
+  architecture: available, partial, missing and out-of-scope cards, with the two cross-cutting
+  bands spreading their rows edge to edge.
 
 ```yaml
 title: Mock data pipeline

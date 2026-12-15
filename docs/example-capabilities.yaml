@@ -1,11 +1,13 @@
 # Customer 360, drawn over the reference skeleton.
-# Same vocabulary as the reference (guide chapters, inventory boxes, plane names) and the
+# Same vocabulary as the reference (guide chapters, inventory boxes, band names) and the
 # same order; the difference is one axis of colour: how each capability stands in one
 # organisation today. Green available, amber partial with the reason in `sub:`, dashed gray
 # missing (a gap to plan for), pale gray in the reference but not on this flow's path —
 # which is the repo's own "faded" boxes, said with a fill instead of an opacity.
-# The states below are illustrative; the names are the inventory's. The reference lists six
-# capabilities this flow does not use; two are kept, as examples of the fourth state.
+# The states below are illustrative; the names are the inventory's. The reference lists
+# capabilities this flow does not use; a few are kept as examples of the fourth state.
+# ML and retrieval are tool-chain views beside the inventory, not bands under it, so they
+# are not drawn here.
 #
 # Render: node tools/yoruma.mjs render docs/example-capabilities.yaml
 title: Customer 360 on the reference architecture
@@ -122,7 +124,7 @@ zone 6 · Consumption:
     tint: true
     color: "#CED4DA"
 
-zone Metadata & Knowledge:
+zone Governance & Metadata:
   lane: bottom
   color: "#657486"
   card Enterprise Catalog:
@@ -136,10 +138,6 @@ zone Metadata & Knowledge:
     sub: owned by one team
     tint: true
     color: "#F59F00"
-
-zone Governance & Trust:
-  lane: bottom
-  color: "#657486"
   card Data Quality:
     sub: 3 checks, no ownership
     tint: true
@@ -147,29 +145,25 @@ zone Governance & Trust:
   card Data Privacy:
     dash: true
     color: "#ADB5BD"
-  card Identity & Authentication:
-    sub: SSO in place
-    tint: true
-    color: "#2F9E44"
+  card Data Contracts Enforcement:
+    dash: true
+    color: "#ADB5BD"
 
-zone Control Plane:
+zone Platform & Control:
   lane: bottom
   color: "#657486"
   card Access Management:
     sub: role based
     tint: true
     color: "#2F9E44"
-  card Data Contracts Enforcement:
-    dash: true
-    color: "#ADB5BD"
+  card Identity & Authentication:
+    sub: SSO in place
+    tint: true
+    color: "#2F9E44"
   card Workflow & Orchestration:
     sub: cron, no retries
     tint: true
     color: "#F59F00"
-
-zone Platform Engineering:
-  lane: bottom
-  color: "#657486"
   card CI/CD & DevOps:
     sub: one repo, no gates
     tint: true
@@ -181,19 +175,6 @@ zone Platform Engineering:
   card Infrastructure as Code:
     dash: true
     color: "#ADB5BD"
-
-zone ML & AI Tool Chain:
-  lane: bottom
-  color: "#657486"
-  card Feature Store:
-    tint: true
-    color: "#CED4DA"
-  card Model Registry:
-    tint: true
-    color: "#CED4DA"
-  card Model Serving:
-    tint: true
-    color: "#CED4DA"
 
 1 · Sources -> 2 · Integration:
 2 · Integration -> 3 · Storage:

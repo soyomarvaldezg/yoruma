@@ -122,32 +122,39 @@ duckdb COPY -> DuckDB:
 ## Reading like a data architect
 
 Name the zones after lifecycle stages and let the arrows run left to right:
-**Sources → Ingest → Transform → Serve → Consume**. Put governance, metadata, control,
-platform and ML in their own planes with `lane: bottom`, so they span the foot of the
-diagram instead of landing as a rank beside the sources.
+**Sources → Ingest → Transform → Serve → Consume**. Put governance and metadata, and
+platform and control, in two `lane: bottom` bands, so they span the foot of the diagram
+instead of landing as a rank beside the sources. ML and retrieval are not bands: they read
+the same zones and then go their own way, so they get a diagram of their own beside the flow.
 
 **Colour the phases.** With `theme: data` the shapes already carry their role tone; give
 each stage zone the phase `color:` below and a `fill:` of the same hue, so the lifecycle
 reads at a glance. These follow the enterprise data architecture reference
-(enterprise-data-architecture-reference): one hue per stage, one per plane.
+(enterprise-data-architecture-reference): one hue per stage, one per band.
 
 | Stage | Zone `color:` |
 |---|---|
 | Sources | `#657486` gray |
 | Integration / ingestion | `#4DABF7` blue |
-| Enterprise platform / storage | `#099268` green |
+| Enterprise platform — storage and processing | `#099268` green |
 | Serving / delivery | `#74B816` lime |
 | Consumption | `#F76707` orange |
 
-Planes are `lane: bottom` zones, stacked in this order:
+Storage and processing share the green: two stages to learn, one column on the map.
 
-| Plane | Zone `color:` |
+The cross-cutting concerns are **two bands**, `lane: bottom` zones drawn in this order — the
+first hangs directly under the flow, the second below it:
+
+| Band | Zone `color:` |
 |---|---|
-| Metadata and knowledge | `#4263EB` indigo |
-| Governance and trust | `#343A40` charcoal |
-| Control plane | `#6741D9` violet |
-| Platform engineering | `#495057` slate |
-| ML and AI tool chain | `#AE3EC9` grape |
+| Governance & metadata | `#4263EB` indigo |
+| Platform & control | `#343A40` charcoal |
+
+Governance & metadata carries the catalog, lineage, quality, privacy, contracts, retention
+and audit that make data trustworthy. Platform & control carries access, identity,
+orchestration, CI/CD, infrastructure as code, observability, security and cost — how the
+platform is run. Follow the reference's own split: identity belongs with the platform band,
+contracts with the governance one, and a capability name beats a product name.
 
 | Stage | Role (`icon:`) | Loop (`anim:`) | State (`icon:` on a tile) |
 |---|---|---|---|
@@ -184,17 +191,17 @@ so the two are compared side by side.
 - Put the reason in `sub:` (`sub: solo lotes diarios`, `sub: sin adopción`), never in the state
   name. A qualifier such as "not available (big gap)" repeats what the colour already says.
 - No legend band: give the key once in `subtitle:` (`verde disponible · ámbar parcial · gris no
-  disponible`) and spend the canvas on capabilities, not on a full-width plane that explains three
+  disponible`) and spend the canvas on capabilities, not on a full-width band that explains three
   colours.
 - "Unused" is adoption, not availability: a capability that exists and nobody uses is Available
   with `sub: sin adopción`. It does not earn a colour of its own.
 - **Layers are neutral; all colour belongs to the state, and only on cards.** Give every stage
-  and plane zone the same gray outline (`color: "#657486"`, no `fill:`), so a layer reads from its
+  and band zone the same gray outline (`color: "#657486"`, no `fill:`), so a layer reads from its
   name and its order (`1 · Sources`, `2 · Integration`) and never from a hue. No colour is then
   shared between the two meanings and nothing competes with a state. Red `#E03131` replaces the
   missing-state gray when the absence should alarm the room, in place of it, not beside it.
 - `docs/example-capabilities.yaml` is the example to copy: one flow mapped over a published
-  reference architecture, stage zones, cross-cutting planes in unlinked rows, one state per card
+  reference architecture, stage zones, two cross-cutting bands in unlinked rows, one state per card
   with the reason in `sub:`, and the state key in the subtitle.
 - **A reference architecture is a superset: never redraw its poster.** When the source is a
   published reference (a vendor-neutral inventory with tens of boxes), pick **one flow** through
