@@ -1004,6 +1004,50 @@ if (/[?&]test/.test(location.search)){
   undoPageObj.links = undoLinks;
   render(); saveNow(true);
 
+  /* Opening a saved file replaces the whole document, so every page in the
+     file comes back — not only the page that was open when it was saved. */
+  const openPages = pages, openPageId = pageId;
+  const openNodes = nodes, openLinks = links, openUid = uid;
+  const openView = { x:view.x, y:view.y, k:view.k }, openMotion = S.motion;
+  const openUndo = undoStack.slice(), openRedo = redoStack.slice();
+  const openScratch = addPage('Open scratch');
+  const openBox = (id, title) => ({ id, kind:'box', title, sub:'', color:null,
+    tcolor:null, scolor:null, fs:1, x:0, y:0, w:180, h:100 });
+  const openDoc = JSON.stringify({
+    format:'yoruma', version:1, links:[],
+    nodes:[openBox('op2', 'Two')],
+    pages:[
+      { id:'opA', name:'Overview', view:null, links:[], nodes:[openBox('op1', 'One')] },
+      { id:'opB', name:'Invoices', view:null, links:[], nodes:[openBox('op2', 'Two')] }
+    ],
+    page:'opB'
+  });
+  ok('opening a multi-page file restores every page',
+     importText(openDoc, 'open.json', 'json', true) &&
+     pages.map(p => p.name).join() === 'Overview,Invoices' &&
+     pageId === 'opB' && nodes.map(n => n.title).join() === 'Two');
+  switchPage('opA');
+  switchPage('opB');
+  undo();
+  ok('undo reverses opening a file, pages included',
+     pages.length === 3 && pageId === openScratch.id);
+  redo();
+  ok('redo opens that file again',
+     pages.map(p => p.name).join() === 'Overview,Invoices' && pageId === 'opB');
+  switchPage('opA');
+  ok('each restored page keeps its own shapes',
+     nodes.map(n => n.title).join() === 'One');
+  importText(JSON.stringify({ format:'yoruma', version:1, links:[],
+    nodes:[openBox('op3', 'Solo')] }), 'one.json', 'json', true);
+  ok('opening a single-page file replaces every page',
+     pages.length === 1 && nodes.map(n => n.title).join() === 'Solo');
+  pages = openPages; pageId = openPageId; nodes = openNodes; links = openLinks;
+  uid = openUid; S.motion = openMotion;
+  view.x = openView.x; view.y = openView.y; view.k = openView.k; applyView();
+  undoStack.length = 0; undoStack.push(...openUndo);
+  redoStack.length = 0; redoStack.push(...openRedo);
+  renderPages(); render(); saveNow(true);
+
   window.dispatchEvent(new KeyboardEvent('keydown', { key:'ArrowRight', altKey:true }));
   ok('option-arrow moves between pages', pageId !== keepPageId);
   addPage('Scratch');

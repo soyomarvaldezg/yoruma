@@ -193,22 +193,23 @@ function parseDoc(text){
 }
 
 function loadDoc(doc){
-  nodes = doc.nodes;
-  links = doc.links;
+  pages = doc.pages;
+  pageId = doc.page;
+  syncPageInto(pageId);
   S.motion = doc.motion;
   S.selNodes = []; S.selLinks = [];
   hoverId = null;
   lastHit = { id:null, t:0 };
+  compare = null; deltaView = null; trace = null;
   setTool('select', 'draw');
-  [...nodes, ...links].forEach(o => {
-    const m = /(\d+)$/.exec(String(o.id));
-    if (m) uid = Math.max(uid, +m[1] + 1);
-  });
+  scanIds();
+  pageHist = new WeakMap();
   render();
   if (doc.view){
     view.x = doc.view.x; view.y = doc.view.y; view.k = doc.view.k;
     applyView();
   } else fit();
+  renderPages();
   return saveNow(true);
 }
 
@@ -219,15 +220,20 @@ function importText(text, name, label, quiet){
   const conflictNote = tabConflict
     ? '\n\nAnother tab changed the saved document; opening this file overwrites that version.'
     : '';
-  if (!quiet && (nodes.length || links.length || tabConflict) &&
+  const pageTotal = doc.pages.length;
+  const shapeTotal = doc.pages.reduce((n, p) => n + p.nodes.length, 0);
+  const arrowTotal = doc.pages.reduce((n, p) => n + p.links.length, 0);
+  const pageNote = pageTotal > 1 ? ` across ${pageTotal} pages` : '';
+  const otherWork = pages.some(p => p.id !== pageId && (p.nodes.length || p.links.length));
+  if (!quiet && (nodes.length || links.length || otherWork || tabConflict) &&
       !confirm(`Open ${name}?\n\nThis replaces the current document with ` +
-               `${doc.nodes.length} shapes and ${doc.links.length} arrows. Undo restores it.` + conflictNote))
+               `${shapeTotal} shapes and ${arrowTotal} arrows${pageNote}. Undo restores it.` + conflictNote))
     return false;
   tabConflict = false;
   const tb = document.getElementById('tab-warn');
   if (tb) tb.classList.remove('on');
   clearHistory();
-  snapshot();
+  snapshotDoc();
   let saved = false;
   try { saved = loadDoc(doc); }
   catch (e){ toast('open failed: ' + e.message); return false; }

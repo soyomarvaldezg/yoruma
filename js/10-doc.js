@@ -35,12 +35,57 @@ function snapshot(){
   if (undoStack.length > 60) undoStack.shift();
   redoStack.length = 0;
 }
+/* Opening a file replaces the whole document, so its undo step carries every
+   page instead of only the shapes of the open one. */
+function docEntry(){
+  syncPage();
+  return JSON.stringify({ doc: {
+    nodes, links, motion: S.motion,
+    view: { x: view.x, y: view.y, k: view.k },
+    pages, page: pageId
+  }});
+}
+function snapshotDoc(){
+  undoStack.push(docEntry());
+  if (undoStack.length > 60) undoStack.shift();
+  redoStack.length = 0;
+}
+function scanIds(){
+  uid = 1;
+  pages.forEach(p => {
+    [p.id, ...p.nodes.map(n => n.id), ...p.links.map(l => l.id)].forEach(id => {
+      const m = /(\d+)$/.exec(String(id));
+      if (m) uid = Math.max(uid, +m[1] + 1);
+    });
+  });
+}
+function applyDoc(d){
+  pages = d.pages;
+  pageId = d.page;
+  syncPageInto(pageId);
+  S.motion = d.motion;
+  S.selNodes = []; S.selLinks = [];
+  hoverId = null; lastHit = { id:null, t:0 };
+  compare = null; deltaView = null; trace = null;
+  scanIds();
+  pageHist = new WeakMap();
+  if (d.view){ view.x = d.view.x; view.y = d.view.y; view.k = d.view.k; applyView(); }
+  else fit();
+  renderPages();
+  render();
+}
 function undo(){
   const raw = undoStack.pop();
   if (!raw) return;
+  const d = JSON.parse(raw);
+  if (d.doc){
+    redoStack.push(docEntry());
+    if (redoStack.length > 60) redoStack.shift();
+    applyDoc(d.doc);
+    return;
+  }
   redoStack.push(JSON.stringify({ nodes, links }));
   if (redoStack.length > 60) redoStack.shift();
-  const d = JSON.parse(raw);
   nodes = d.nodes; links = d.links;
   S.selNodes = []; S.selLinks = [];
   render();
@@ -48,9 +93,15 @@ function undo(){
 function redo(){
   const raw = redoStack.pop();
   if (!raw) return;
+  const d = JSON.parse(raw);
+  if (d.doc){
+    undoStack.push(docEntry());
+    if (undoStack.length > 60) undoStack.shift();
+    applyDoc(d.doc);
+    return;
+  }
   undoStack.push(JSON.stringify({ nodes, links }));
   if (undoStack.length > 60) undoStack.shift();
-  const d = JSON.parse(raw);
   nodes = d.nodes; links = d.links;
   S.selNodes = []; S.selLinks = [];
   render();
@@ -59,7 +110,7 @@ function redo(){
 /* Undo is the history of one page. Each page keeps its own stacks, swapped in
    when it opens, so an undo in the open page can never write another page's
    shapes into it and autosave can never persist the mix. */
-const pageHist = new WeakMap();
+let pageHist = new WeakMap();
 function stashHistory(){
   const p = pageById(pageId);
   if (p) pageHist.set(p, { undo: undoStack.slice(), redo: redoStack.slice() });
