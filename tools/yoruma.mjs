@@ -59,7 +59,8 @@ const USAGE = `yoruma: render and check text diagrams
 
   yoruma check FILE...
       Parse and lay out every file. Prints "line N: ..." and exits 1
-      if any of them is invalid.
+      if any of them is invalid. Reports each canvas size and warns
+      when a canvas is a very wide ribbon.
 
   yoruma icons [QUERY] [--all]
       List the icon names the text format accepts, with their tags.
@@ -256,10 +257,15 @@ async function cmdCheck(args){
             if (s.props.brand)
               warnings.push('brand "' + s.props.brand + '" needs a network fetch');
           }
+          const size = textBounds(doc);
+          if (textTooWide(size))
+            warnings.push(`canvas is ${size.w}×${size.h} — very wide; ` +
+              `if a stage zone was meant as a column, give it "dir: right"`);
           return { nodes: model.shapes.length, links: model.links.length,
-            warnings: Array.from(new Set(warnings)) };
+            size, warnings: Array.from(new Set(warnings)) };
         }, { text: source, name: path.basename(file) });
-        console.log(`ok ${file} (${info.nodes} shapes, ${info.links} arrows)`);
+        console.log(`ok ${file} (${info.nodes} shapes, ${info.links} arrows` +
+          (info.size ? `, ${info.size.w}×${info.size.h}` : '') + ')');
         for (const w of info.warnings){ console.log('  warning: ' + w); warned++; }
       } catch (e){
         console.log(`FAIL ${file}: ${cleanError(e)}`);

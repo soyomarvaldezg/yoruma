@@ -2095,6 +2095,20 @@ if (/[?&]test/.test(location.search)){
   const tDA = tDown.nodes.find(n => n.title === 'A');
   const tDB = tDown.nodes.find(n => n.title === 'B');
   ok('text layout flows down on request', tDB.y > tDA.y);
+  const tSize = typeof textBounds === 'function' ? textBounds(tFlow) : null;
+  const tEmptySize = typeof textBounds === 'function' ? textBounds({ nodes: [] }) : 'x';
+  ok('text layout reports the canvas it used',
+     !!tSize && tSize.w === Math.max(tA.x + tA.w, tB.x + tB.w) - Math.min(tA.x, tB.x) &&
+     tSize.h === Math.max(tA.y + tA.h, tB.y + tB.h) - Math.min(tA.y, tB.y) &&
+     tEmptySize === null);
+  ok('a ribbon canvas is flagged as too wide',
+     typeof textTooWide === 'function' &&
+     textTooWide({ w: 6329, h: 962 }) &&
+     !textTooWide({ w: 1716, h: 1250 }) &&
+     !textTooWide({ w: 5272, h: 2188 }) &&
+     !textTooWide({ w: 2122, h: 430 }) &&
+     !textTooWide({ w: 3200, h: 2000 }) &&
+     !textTooWide(null));
   const tLane = textDoc(
     'dir: right\ncard A\ncard B\ncard C\nA -> B\nB -> C\n' +
     'zone Planos:\n  lane: bottom\n  card P1\n  card P2\nP1 -> A');

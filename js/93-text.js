@@ -552,6 +552,23 @@ function buildTextDoc(model){
 
 function textDoc(text){ return buildTextDoc(parseText(text)); }
 
+/* The canvas a laid-out text document occupies, so a check can print its
+   size. A ribbon wider than 3000px and more than three times its height
+   usually means a stage zone's unlinked cards packed into a row: the zone
+   needs `dir: right` to stack them in a column instead. */
+function textBounds(doc){
+  const shapes = ((doc && doc.nodes) || []).filter(n => n.kind !== 'frame');
+  if (!shapes.length) return null;
+  const minX = Math.min(...shapes.map(n => n.x));
+  const minY = Math.min(...shapes.map(n => n.y));
+  const maxX = Math.max(...shapes.map(n => n.x + n.w));
+  const maxY = Math.max(...shapes.map(n => n.y + n.h));
+  return { w: Math.round(maxX - minX), h: Math.round(maxY - minY) };
+}
+function textTooWide(size){
+  return !!size && size.w > 3000 && size.w > size.h * 3;
+}
+
 /* Would this text open as a document? A paste asks before it takes over the
    canvas, so the answer has to be cheap and honest: the parser is the judge. */
 function isTextDoc(text){

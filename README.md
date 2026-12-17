@@ -471,7 +471,8 @@ It serves the page to the local browser on `127.0.0.1` for the length of one
 command, so nothing leaves the machine.
 
 `render` defaults to a 2x PNG beside the input; `-o -` streams to stdout.
-`check` prints `line N: ...` and exits 1 on the first bad file. `icons` lists
+`check` prints `line N: ...` and exits 1 on the first bad file, and lists each
+file's canvas size, warning when it reads as a very wide ribbon. `icons` lists
 what `icon:` accepts, with the same matching as the editor's icon box.
 
 The render is offline on purpose: bundled icons are used, and a `brand:` or an
