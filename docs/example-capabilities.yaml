@@ -8,6 +8,9 @@
 # capabilities this flow does not use; a few are kept as examples of the fourth state.
 # ML and retrieval are tool-chain views beside the inventory, not bands under it, so they
 # are not drawn here.
+# Every stage zone sets `dir: right`: its unlinked cards then stack in a column. Without
+# it, the default `dir: down` lays them in one row and the six stages become a ribbon
+# thousands of pixels wide.
 #
 # Render: node tools/yoruma.mjs render docs/example-capabilities.yaml
 title: Customer 360 on the reference architecture

@@ -111,9 +111,12 @@ duckdb COPY -> DuckDB:
   line: `color:`, `dash: true|false`, `motion: off|dots|dashes|both|live`,
   and repeated `bend: x y` lines, one per corner, in order along the arrow
   (at most 8).
-- **Zones stack children top-to-bottom by default** (stage lanes). Give a zone
-  `dir: right` when its children should read left to right (fan-outs beside the source).
-  `dir` is the flow axis: children with no arrows between them form a row under `dir: down`.
+- **`dir` is the flow axis; children with no arrows between them line up across it.**
+  A zone's default `dir: down` puts its unlinked cards in a **row**; `dir: right` stacks
+  them in a **column**. So a stage zone that should read as a vertical column of
+  capabilities is written `dir: right` — without it, six stages side by side become a
+  ribbon thousands of pixels wide. Inside a zone with arrows, `dir: down` ranks
+  top-to-bottom and `dir: right` left-to-right.
 - **Overlapping boxes are a layout problem, not a text one.** Zones nest by containment, so
   express "VPC spans the AZs" by nesting the AZs inside the VPC (or vice versa) rather than by
   stacking two frames on top of each other; `x:`/`y:` pins only exist as an escape hatch.
@@ -201,8 +204,12 @@ so the two are compared side by side.
   shared between the two meanings and nothing competes with a state. Red `#E03131` replaces the
   missing-state gray when the absence should alarm the room, in place of it, not beside it.
 - `docs/example-capabilities.yaml` is the example to copy: one flow mapped over a published
-  reference architecture, stage zones, two cross-cutting bands in unlinked rows, one state per card
-  with the reason in `sub:`, and the state key in the subtitle.
+  reference architecture, stage zones with `dir: right` so their cards stack in a column, two
+  cross-cutting bands in unlinked rows, one state per card with the reason in `sub:`, and the
+  state key in the subtitle. Wire the stages, not the cards inside a stage — an arrow between
+  two cards turns that stage into a flow and widens the column. Keep zone names short, since a
+  zone is at least as wide as its title, and aim for a poster around 1700–2200 × 1200–1400;
+  `check` prints the canvas size and warns past 3000 px wide at over 3:1.
 - **A reference architecture is a superset: never redraw its poster.** When the source is a
   published reference (a vendor-neutral inventory with tens of boxes), pick **one flow** through
   it and map only the capabilities that flow touches — 30 cards or so. Keep the source's own
@@ -308,7 +315,8 @@ Stay near the 400-token target: the file is meant to be read and edited by a hum
 editor as much as by a model.
 
 Load it once before saying it works: `node tools/yoruma.mjs check FILE` prints `line N: ...`
-for the first thing the page cannot read, and `0 failed` when every file opens. Without the
+for the first thing the page cannot read, `0 failed` when every file opens, and the canvas
+size — a `very wide` warning means a zone's cards packed into a row instead of a column. Without the
 tools, open `index.html` and call `openTextDoc(src, 'name.yaml', true)`, the same path
 FILE ▾ → Open text takes; that step also resolves `icon:` and `brand:`, which
 `buildTextDoc(parseText(src))` alone does not. `check` is the last step — no picture is part of
