@@ -481,6 +481,7 @@ function buildTextDoc(model){
     if (p.speed != null && p.speed !== 1) n.speed = p.speed;
     if (p.band) n.band = true;
     if (p.lane) n.lane = p.lane;
+    if (p.dir) n.dir = p.dir;
     if (p.solid) n.solid = true;
     if (p.dash) n.dash = true;
     if (p.sharp) n.sharp = true;
@@ -560,11 +561,11 @@ function isTextDoc(text){
 
 /* ---------- document to text ---------- */
 /* The way back: a document becomes the file it came from, so a diagram edited
-   on the canvas can leave as text again. Three things have no spelling in the
-   format — pin positions, a zone's `dir`, and per-shape text and stroke
-   colours — and the packer lays the file out again, so the picture comes back
-   re-packed rather than pixel-frozen. Kinds the format cannot name (a loose
-   logo, an image, a frame, a bare line) are left out and counted. */
+   on the canvas can leave as text again. Two things have no spelling in the
+   format — pin positions and per-shape text and stroke colours — and the
+   packer lays the file out again, so the picture comes back re-packed rather
+   than pixel-frozen. Kinds the format cannot name (a loose logo, an image, a
+   frame, a bare line) are left out and counted. */
 const TEXT_WORDS = {
   box:'card', store:'db', ellipse:'ellipse', zone:'zone', file:'file', queue:'queue',
   cloud:'cloud', api:'api', shield:'shield', people:'people', agent:'agent',
@@ -675,6 +676,7 @@ function docToText(doc){
       if (n.solid) prop(depth, 'solid', 'true');
       if (n.band) prop(depth, 'band', 'true');
       if (n.lane) prop(depth, 'lane', n.lane);
+      if (n.dir && n.dir !== 'down') prop(depth, 'dir', n.dir);
     } else {
       if (textValue(n.sub)) prop(depth, 'sub', textValue(n.sub));
       const icon = textIconName(n.logo);

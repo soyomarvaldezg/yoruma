@@ -2121,6 +2121,18 @@ if (/[?&]test/.test(location.search)){
   let tLaneBad = '';
   try { parseText('zone Z:\n  lane: sideways\n  card A'); } catch (e){ tLaneBad = e.message; }
   ok('text parser rejects a bad lane', /lane is bottom or top/.test(tLaneBad));
+  const tDir = parseDoc(JSON.stringify(textDoc(
+    'zone Z:\n  dir: right\n  card A\n  card B')));
+  ok('a zone keeps its dir through the document',
+     tDir.nodes.find(n => n.kind === 'zone').dir === 'right');
+  ok('a zone dir round-trips back to text',
+     /zone Z:\n  dir: right\n/.test(docToText(tDir).text));
+  const tDirBad = parseDoc(JSON.stringify({
+    format:'yoruma', version:1, links:[],
+    nodes:[{ id:'z1', kind:'zone', title:'Z', x:0, y:0, w:200, h:120, dir:'sideways' }]
+  }));
+  ok('an unknown zone dir is dropped at the trust boundary',
+     tDirBad.nodes[0].dir === undefined);
   const tBack = textDoc(
     'zone A:\n  card a1:\nzone B:\n  card b1:\nzone C:\n  card c1:\n' +
     'a1 -> b1:\nb1 -> c1:\nc1 -> a1:');

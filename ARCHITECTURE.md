@@ -79,7 +79,8 @@ browser against this same page.
 `nodes` and `links` are plain arrays in memory, serialised as a version 1 document. A node
 carries geometry, kind, text, colours, `fs` (text scale) and optionally `logo`, `mono` (paint the
 logo in the outline colour), `tint`, `band`,
-`solid`, `align`, `bold`, `italic`, `flip`. A link carries `from`/`to`, optional anchors
+`solid`, `align`, `bold`, `italic`, `flip`, `lane`, `dir` (a zone's text-format layout).
+A link carries `from`/`to`, optional anchors
 (`fromSide`, `fromT`, `toSide`, `toT`), `bends` for its corners (a list, at most eight;
 a version 1 file with the old single `way` reads as a list of one), styling (`lw`, `dash`,
 `head`, `headStart`), `motion`, a `label`, `fs` for the note scale and a `color`.

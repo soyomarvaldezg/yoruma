@@ -45,6 +45,7 @@ function parseNode(raw){
   };
   if (['left','center','right'].includes(raw.align)) n.align = raw.align;
   if (['bottom','top'].includes(raw.lane)) n.lane = raw.lane;
+  if (raw.kind === 'zone' && ['right','down'].includes(raw.dir)) n.dir = raw.dir;
   const src = image(raw.src), logo = image(raw.logo);
   if (src) n.src = src;
   if (logo) n.logo = logo;
