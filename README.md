@@ -42,8 +42,8 @@ Nothing here is a promise. Download a JSON copy of work you cannot lose.
 
 The left panel holds the tools, the icons and the Blocks palette. Each heading
 is a fold: **Draw** holds the drawing tools, **Icons** holds the data shapes and
-the glyph grid, and **Blocks** holds the palette. The panel starts compact, with
-Icons and Blocks folded, and remembers what you leave open.
+the glyph grid, and **Blocks** holds the palette. All three start open, and the
+panel remembers what you leave open.
 The palette opens by stage, then by subtitle: Internal and External Sources,
 Ingestion Patterns, Integration Methods, Connectivity, Logical Zones, Processing,
 Data Provisioning and Serving, Business Semantics, Context and Semantic Services,

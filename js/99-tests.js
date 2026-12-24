@@ -744,10 +744,10 @@ if (/[?&]test/.test(location.search)){
      drawOnly && shapesUnderIcons);
 
   const drawOpen = document.getElementById('sect-draw').open;
-  const iconsShut = !document.getElementById('sect-icons').open;
-  const blocksShut = !document.getElementById('sect-blocks').open;
-  ok('the sidebar starts compact: drawing open, icons and blocks tucked away',
-     drawOpen && iconsShut && blocksShut);
+  const iconsOpen = document.getElementById('sect-icons').open;
+  const blocksOpen = document.getElementById('sect-blocks').open;
+  ok('the sidebar opens with drawing, icons and blocks visible',
+     drawOpen && iconsOpen && blocksOpen);
 
   const iconsSect = document.getElementById('sect-icons');
   iconsSect.open = true;
@@ -758,6 +758,8 @@ if (/[?&]test/.test(location.search)){
   ok('a collapsed section remembers itself for the next visit',
      savedShut['sect-icons'] === true &&
      JSON.parse(localStorage.getItem('yoruma.sidebar.v1'))['sect-icons'] === false);
+  iconsSect.open = true;
+  iconsSect.dispatchEvent(new Event('toggle'));
 
   setTool('select', 'draw');
   window.dispatchEvent(new KeyboardEvent('keydown', { key:'d' }));
