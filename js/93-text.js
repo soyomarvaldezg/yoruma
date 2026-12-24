@@ -177,6 +177,11 @@ function parseText(src){
         parent.props.theme = value;
         return;
       }
+      if (parent.scope === 'root' && key === 'style'){
+        if (value !== 'clean') throw textErr(no, 'style is clean');
+        parent.props.style = value;
+        return;
+      }
       if (!['dir','color','fill','band','solid','dash','lane','stacked','stretch'].includes(key))
         throw textErr(no, parent.scope === 'zone'
           ? 'unknown property “' + key + '” (zones take dir, color, fill, band, solid, dash, lane, stacked, stretch)'
@@ -463,8 +468,27 @@ function textFitWidth(s){
   return Math.ceil(hi);
 }
 
-function textSize(s, rootDir, byId, links){
+const TEXT_CLEAN_W = 140, TEXT_CLEAN_H = 104;
+function cleanCardWidth(s){
+  if (s.props.w != null) return s.props.w;
+  const fits = w => wrapFits(s.name, w - 24, 14.5, false, 2).ok;
+  let lo = TEXT_CLEAN_W, hi = 260;
+  if (fits(lo)) return lo;
+  if (!fits(hi)) return hi;
+  for (let i = 0; i < 14; i++){
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) hi = mid; else lo = mid;
+  }
+  return Math.ceil(hi);
+}
+
+function textSize(s, rootDir, byId, links, clean){
   if (s.kind !== 'zone'){
+    if (clean && CLEAN_KINDS.has(s.kind)){
+      s._w = cleanCardWidth(s);
+      s._h = s.props.h != null ? s.props.h : TEXT_CLEAN_H;
+      return;
+    }
     const w = s.props.w != null
       ? s.props.w
       : Math.max(SIZE[s.kind][0], textFitWidth(s));
@@ -472,18 +496,22 @@ function textSize(s, rootDir, byId, links){
     s._h = s.props.h != null ? s.props.h : SIZE[s.kind][1];
     return;
   }
-  s.children.forEach(c => textSize(c, rootDir, byId, links));
+  s.children.forEach(c => textSize(c, rootDir, byId, links, clean));
+  const pad = clean ? 20 : TEXT_ZPAD;
+  const top = clean ? 34 : TEXT_ZTOP;
+  const bot = clean ? 22 : TEXT_ZBOT;
   const kids = s.children.filter(c => !(c.props.x != null && c.props.y != null));
   const bb = textPack(kids, links, s.props.dir || 'down', byId);
-  kids.forEach(c => { c.rel.x += TEXT_ZPAD; c.rel.y += TEXT_ZTOP; });
+  kids.forEach(c => { c.rel.x += pad; c.rel.y += top; });
   if (!kids.length){ s._w = SIZE.zone[0]; s._h = SIZE.zone[1]; return; }
-  s._w = Math.max(bb.w + TEXT_ZPAD * 2, s.name.length * TEXT_TITLEW + 24);
-  s._h = bb.h + TEXT_ZTOP + TEXT_ZBOT;
+  s._w = Math.max(bb.w + pad * 2, s.name.length * (clean ? 8.2 : TEXT_TITLEW) + 24);
+  s._h = bb.h + top + bot;
 }
 
 function buildTextDoc(model){
   const rootDir = model.dir;
-  model.shapes.forEach(s => textSize(s, rootDir, model.byId, model.links));
+  const clean = model.root.props.style === 'clean';
+  model.shapes.forEach(s => textSize(s, rootDir, model.byId, model.links, clean));
   const unpinned = c => !(c.props.x != null && c.props.y != null);
   const laneOf = s => s.kind === 'zone' && unpinned(s) ? s.props.lane : null;
   const topAll = model.root.children.filter(unpinned);
@@ -568,6 +596,7 @@ function buildTextDoc(model){
       x: Math.round(s._x), y: Math.round(s._y), w: Math.round(s._w), h: Math.round(s._h)
     };
     if (p.tint) n.tint = true;
+    if (clean) n.clean = true;
     if (p.anim) n.anim = p.anim;
     if (p.speed != null && p.speed !== 1) n.speed = p.speed;
     if (p.stacked) n.stacked = true;
@@ -602,8 +631,9 @@ function buildTextDoc(model){
 
   const links = model.links.map((l, i) => {
     const out = { id: 'e' + (i + 1), from: l.fromId, to: l.toId, label: l.label,
-      color: l.color || sourceHue(l.fromId) || null,
+      color: l.color || (clean ? null : sourceHue(l.fromId)) || null,
       motion: l.motion || null, bends: l.bends || [] };
+    if (clean) out.lw = 1.2;
     if (l.head === false) out.head = false;
     if (l.dash) out.dash = true;
     if (l.proto) out.proto = l.proto;
@@ -613,15 +643,21 @@ function buildTextDoc(model){
 
   const rp = model.root.props;
   if (rp.title || rp.subtitle){
+    const titleFS = clean ? 0.8 : TEXT_TITLE_FS;
+    const subFS = clean ? 0.62 : TEXT_SUB_FS;
+    const titleH = clean ? 28 : TEXT_TITLE_H;
+    const subH = clean ? 20 : TEXT_SUB_H;
+    const gap = clean ? 2 : 6;
+    const headerGap = clean ? 12 : TEXT_HEADER_GAP;
     const left = Math.min(...nodes.map(n => n.x));
     const w = Math.max(
       Math.max(...nodes.map(n => n.x + n.w)) - left,
-      rp.title ? Math.round(rp.title.length * TEXT_TITLE_W * TEXT_TITLE_FS) + 24 : 0,
-      rp.subtitle ? Math.round(rp.subtitle.length * TEXT_SUB_W * TEXT_SUB_FS) + 24 : 0,
+      rp.title ? Math.round(rp.title.length * (clean ? 9.5 : TEXT_TITLE_W * TEXT_TITLE_FS)) + 24 : 0,
+      rp.subtitle ? Math.round(rp.subtitle.length * (clean ? 6.4 : TEXT_SUB_W * TEXT_SUB_FS)) + 24 : 0,
       270);
-    const block = (rp.title ? TEXT_TITLE_H : 0) + (rp.subtitle ? TEXT_SUB_H : 0) +
-      (rp.title && rp.subtitle ? 6 : 0);
-    const dy = block + TEXT_HEADER_GAP;
+    const block = (rp.title ? titleH : 0) + (rp.subtitle ? subH : 0) +
+      (rp.title && rp.subtitle ? gap : 0);
+    const dy = block + headerGap;
     nodes.forEach(n => { n.y += dy; });
     const uid = base => {
       let id = base, i = 2;
@@ -631,14 +667,15 @@ function buildTextDoc(model){
     const header = [];
     if (rp.title) header.push({
       id: uid('doc-title'), kind: 'heading', title: rp.title, sub: '',
-      color: null, tcolor: null, scolor: null, fill: null, fs: TEXT_TITLE_FS,
-      x: left, y: TEXT_ORIGIN, w, h: TEXT_TITLE_H, align: 'center'
+      color: null, tcolor: null, scolor: null, fill: null, fs: titleFS,
+      x: left, y: TEXT_ORIGIN, w, h: titleH, align: 'center',
+      ...(clean ? { clean:true } : {})
     });
     if (rp.subtitle) header.push({
       id: uid('doc-subtitle'), kind: 'text', title: rp.subtitle, sub: '',
-      color: null, tcolor: LINE, scolor: null, fill: null, fs: TEXT_SUB_FS,
-      x: left, y: TEXT_ORIGIN + (rp.title ? TEXT_TITLE_H + 6 : 0), w, h: TEXT_SUB_H,
-      align: 'center'
+      color: null, tcolor: LINE, scolor: null, fill: null, fs: subFS,
+      x: left, y: TEXT_ORIGIN + (rp.title ? titleH + gap : 0), w, h: subH,
+      align: 'center', ...(clean ? { clean:true } : {})
     });
     nodes.unshift(...header);
   }
@@ -731,6 +768,7 @@ function docToText(doc){
   const subtitle = all.find(n => n.kind === 'text' && /^doc-subtitle(-\d+)?$/.test(n.id));
   if (title && textValue(title.title)) out.push('title: ' + textValue(title.title));
   if (subtitle && textValue(subtitle.title)) out.push('subtitle: ' + textValue(subtitle.title));
+  if (all.some(n => n.clean === true)) out.push('style: clean');
 
   const shapes = all.filter(n => TEXT_WORDS[n.kind] && n !== title && n !== subtitle);
   const dropped = all.length - shapes.length - (title ? 1 : 0) - (subtitle ? 1 : 0);

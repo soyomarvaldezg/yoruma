@@ -22,7 +22,8 @@
     <button id="tab-warn" title="Another tab saved. Autosave is paused; export JSON or reload.">OTHER TAB</button>
     <span id="save-warn" role="status" aria-live="polite" title="Autosave failed: storage full or blocked">NOT SAVED</span>
     <button id="btn-image" class="hbtn" title="Insert an image (or drop one on the canvas)"><svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.8"/><circle cx="8.6" cy="10" r="1.6"/><path d="M4.2 17.2l4.8-4.8 4.2 4.2 2.4-2.4 4.2 4.2"/></svg><span class="hlabel">IMAGE</span></button>
-    <button id="btn-motion" class="hbtn" title="Animated flow: off, dots, dashes, both"><svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.4-5.2 3.2 10.4 2.4-5.2H21"/></svg><span class="hlabel">FLOW · OFF</span></button>
+    <button id="btn-motion" class="hbtn" title="Animated flow: off, dots, dash, both"><svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.4-5.2 3.2 10.4 2.4-5.2H21"/></svg><span class="hlabel">FLOW OFF</span></button>
+    <button id="btn-style" class="hbtn" title="Clean style for this page: icon-first cards, hover notes, quiet zones" aria-pressed="false"><svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M8 10h8M8 14h5"/><circle cx="17" cy="14" r="1" fill="currentColor" stroke="none"/></svg><span class="hlabel">CLASSIC</span></button>
     <div class="menu-wrap">
       <button id="btn-steps" class="hbtn" title="Present steps (frames)"><svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="7" height="14" rx="1.2"/><rect x="13.5" y="5" width="7" height="6" rx="1.2"/><rect x="13.5" y="13" width="7" height="6" rx="1.2"/></svg><span class="hlabel">STEPS</span><span class="hcaret">▾</span></button>
       <div id="steps-menu"></div>
@@ -205,6 +206,7 @@
   <textarea id="e-title" rows="1" placeholder="Title" spellcheck="false"></textarea>
   <input type="text" id="e-sub" placeholder="Subtitle (optional)" spellcheck="false">
 </div>
+<div id="note-tip" role="tooltip" aria-hidden="true"></div>
 <div class="help" id="help">
   <h3>Tools</h3>
   <div><span><kbd>V</kbd><kbd>H</kbd><kbd>A</kbd><kbd>L</kbd></span><span>select · hand (pan) · arrow · line</span></div>

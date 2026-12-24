@@ -52,6 +52,8 @@ function parseNode(raw){
   if (src) n.src = src;
   if (logo) n.logo = logo;
   if (n.logo && raw.mono === true) n.mono = true;
+  if (raw.clean === true) n.clean = true;
+  if (raw.iconCleared === true) n.iconCleared = true;
   if (['solid','dashed','dotted'].includes(raw.stroke)) n.stroke = raw.stroke;
   if (ANIMS.includes(raw.anim)) n.anim = raw.anim;
   if (isNum(raw.speed) && raw.speed >= 0.25 && raw.speed <= 4 && raw.speed !== 1)
@@ -146,7 +148,8 @@ function parsePage(raw, index){
                isNum(raw.view.k) && raw.view.k > 0
     ? { x: raw.view.x, y: raw.view.y, k: Math.min(3, Math.max(0.2, raw.view.k)) }
     : null;
-  return { id, name, nodes, links, view };
+  const clean = raw.clean === true || nodes.some(n => n.clean === true);
+  return { id, name, nodes, links, view, ...(clean ? { clean:true } : {}) };
 }
 function parseDoc(text){
   const body = String(text).replace(/^\uFEFF/, '');
@@ -195,7 +198,8 @@ function parseDoc(text){
     const wanted = idOf(raw.page);
     page = pages.some(p => p.id === wanted) ? wanted : pages[0].id;
   } else {
-    pages = [{ id:'p1', name:'Page 1', nodes: nextNodes, links: nextLinks, view }];
+    pages = [{ id:'p1', name:'Page 1', nodes: nextNodes, links: nextLinks, view,
+      ...(nextNodes.some(n => n.clean === true) ? { clean:true } : {}) }];
     page = 'p1';
   }
   return { nodes: nextNodes, links: nextLinks, motion, view, pages, page };
@@ -235,7 +239,8 @@ function importText(text, name, label, quiet, inPage){
     doc = {
       ...doc,
       pages: pages.map(p => p.id === active.id
-        ? { id: active.id, name: active.name, nodes: doc.nodes, links: doc.links, view: null }
+        ? { id: active.id, name: active.name, nodes: doc.nodes, links: doc.links, view: null,
+            ...(doc.nodes.some(n => n.clean === true) ? { clean:true } : {}) }
         : p),
       page: active.id
     };

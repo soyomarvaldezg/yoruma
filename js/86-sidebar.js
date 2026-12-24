@@ -171,6 +171,7 @@ async function fetchLogoByName(name, n, label){
     const target = (n && byId(n.id) === n) ? n : newLogoNode();
     target.logo = svgDataUri(svg);
     delete target.mono;
+    delete target.iconCleared;
     render();
     toast(shown + ' logo added (' + from + ')');
   } catch (e){
@@ -189,6 +190,7 @@ function attachLogo(file, n){
       snapshot();
       n.logo = src;
       delete n.mono;
+      delete n.iconCleared;
       render();
     };
     img.onerror = () => toast('logo could not be read');
@@ -261,6 +263,8 @@ function pasteData(data, dx, dy){
     map.set(String(src.id), newId);
     n.id = newId;
     n.x += dx; n.y += dy;
+    if (pageIsClean()) n.clean = true;
+    else delete n.clean;
     nodes.push(n);
     added.push(n);
   });

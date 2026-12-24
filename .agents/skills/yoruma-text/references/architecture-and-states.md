@@ -1,5 +1,9 @@
 # Architecture and capability-map conventions
 
+Use `theme: data` and `style: clean` for these maps. The colours below are the curated
+clean palette; on the canvas `CLASSIC / CLEAN` gives a hand-drawn page the same look, and
+new native shapes inherit it.
+
 ## Reading like a data architect
 
 Name the zones after lifecycle stages and let the arrows run left to right:
@@ -64,10 +68,10 @@ so the two are compared side by side.
 
 | State (EN / ES) | Props | Reads as |
 |---|---|---|
-| Available / Disponible | `tint: true` + `color: "#2F9E44"` | exists and is in use |
-| Partial / Parcial | `tint: true` + `color: "#F59F00"` | exists, covers part of it |
-| Not available / No disponible | `dash: true` + `color: "#ADB5BD"` | missing (white card, dashed gray) |
-| Not applicable / No aplica | `tint: true` + `color: "#CED4DA"` | out of scope for this domain |
+| Available / Disponible | `tint: true` + `color: "#099268"` | exists and is in use |
+| Partial / Parcial | `tint: true` + `color: "#F6B26B"` | exists, covers part of it |
+| Not available / No disponible | `dash: true` + `color: "#657486"` | missing (white card, dashed gray) |
+| Not applicable / No aplica | `tint: true` + `color: "#9FA8B2"` | out of scope for this domain |
 
 - One language per diagram: labels in English or in Spanish, never both in one picture. The props
   do not change with the language.

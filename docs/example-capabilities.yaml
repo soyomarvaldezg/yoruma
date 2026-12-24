@@ -17,6 +17,7 @@ title: Customer 360 on the reference architecture
 subtitle: green available · amber partial · dashed gray missing · pale gray not on this path
 dir: right
 theme: data
+style: clean
 
 zone 1 · Sources:
   dir: right
@@ -24,15 +25,15 @@ zone 1 · Sources:
   card SaaS Applications:
     sub: hosted CRM
     tint: true
-    color: "#2F9E44"
+    color: "#099268"
   card Applications:
     sub: ERP, billing
     tint: true
-    color: "#2F9E44"
+    color: "#099268"
   card Messages & Events:
     sub: order events only
     tint: true
-    color: "#F59F00"
+    color: "#F6B26B"
 
 zone 2 · Integration:
   dir: right
@@ -40,17 +41,17 @@ zone 2 · Integration:
   card Streaming:
     sub: Kafka, 12 partitions
     tint: true
-    color: "#2F9E44"
+    color: "#099268"
   card CDC:
     sub: 2 of 5 systems
     tint: true
-    color: "#F59F00"
+    color: "#F6B26B"
   card Event Streaming:
     tint: true
-    color: "#2F9E44"
+    color: "#099268"
   card Batch Transfer:
     tint: true
-    color: "#CED4DA"
+    color: "#9FA8B2"
 
 zone 3 · Storage:
   dir: right
@@ -58,18 +59,18 @@ zone 3 · Storage:
   card Raw:
     sub: untouched landing
     tint: true
-    color: "#2F9E44"
+    color: "#099268"
   card Standardized:
     sub: one naming rule
     tint: true
-    color: "#2F9E44"
+    color: "#099268"
   card Curated:
     sub: identity resolved by hand
     tint: true
-    color: "#F59F00"
+    color: "#F6B26B"
   card Published Datasets:
     dash: true
-    color: "#ADB5BD"
+    color: "#657486"
 
 zone 4 · Processing:
   dir: right
@@ -77,14 +78,14 @@ zone 4 · Processing:
   card Stream Processing:
     sub: Flink, 40s p99
     tint: true
-    color: "#2F9E44"
+    color: "#099268"
   card Data Enrichment:
     sub: geo, no device
     tint: true
-    color: "#F59F00"
+    color: "#F6B26B"
   card Data Validation:
     dash: true
-    color: "#ADB5BD"
+    color: "#657486"
 
 zone 5 · Serving:
   dir: right
@@ -92,40 +93,40 @@ zone 5 · Serving:
   card Data Products:
     sub: one product, no SLO
     tint: true
-    color: "#F59F00"
+    color: "#F6B26B"
   card REST APIs:
     tint: true
-    color: "#2F9E44"
+    color: "#099268"
   card Semantic Models:
     dash: true
-    color: "#ADB5BD"
+    color: "#657486"
   card Business Definitions:
     sub: 12 terms
     tint: true
-    color: "#F59F00"
+    color: "#F6B26B"
   card SQL Access:
     tint: true
-    color: "#CED4DA"
+    color: "#9FA8B2"
 
 zone 6 · Consumption:
   dir: right
   color: "#657486"
   card Data Scientists:
     tint: true
-    color: "#2F9E44"
+    color: "#099268"
   card Application Teams:
     tint: true
-    color: "#2F9E44"
+    color: "#099268"
   card Operational Applications:
     sub: read-only today
     tint: true
-    color: "#F59F00"
+    color: "#F6B26B"
   card Embedded Analytics:
     dash: true
-    color: "#ADB5BD"
+    color: "#657486"
   card Business Users:
     tint: true
-    color: "#CED4DA"
+    color: "#9FA8B2"
 
 zone Governance & Metadata:
   lane: bottom
@@ -134,24 +135,24 @@ zone Governance & Metadata:
   card Enterprise Catalog:
     sub: 40% of datasets scanned
     tint: true
-    color: "#F59F00"
+    color: "#F6B26B"
   card Data Lineage:
     dash: true
-    color: "#ADB5BD"
+    color: "#657486"
   card Business Glossary:
     sub: owned by one team
     tint: true
-    color: "#F59F00"
+    color: "#F6B26B"
   card Data Quality:
     sub: 3 checks, no ownership
     tint: true
-    color: "#F59F00"
+    color: "#F6B26B"
   card Data Privacy:
     dash: true
-    color: "#ADB5BD"
+    color: "#657486"
   card Data Contracts Enforcement:
     dash: true
-    color: "#ADB5BD"
+    color: "#657486"
 
 zone Platform & Control:
   lane: bottom
@@ -160,26 +161,26 @@ zone Platform & Control:
   card Access Management:
     sub: role based
     tint: true
-    color: "#2F9E44"
+    color: "#099268"
   card Identity & Authentication:
     sub: SSO in place
     tint: true
-    color: "#2F9E44"
+    color: "#099268"
   card Workflow & Orchestration:
     sub: cron, no retries
     tint: true
-    color: "#F59F00"
+    color: "#F6B26B"
   card CI/CD & DevOps:
     sub: one repo, no gates
     tint: true
-    color: "#F59F00"
+    color: "#F6B26B"
   card Observability & Monitoring:
     sub: dashboards, no alerts
     tint: true
-    color: "#F59F00"
+    color: "#F6B26B"
   card Infrastructure as Code:
     dash: true
-    color: "#ADB5BD"
+    color: "#657486"
 
 1 · Sources -> 2 · Integration:
 2 · Integration -> 3 · Storage:

@@ -208,7 +208,8 @@ function cardTarget(){
 function newLogoNode(){
   const c = centrePoint();
   const n = { id:'n'+(uid++), kind:'logo', title:'', sub:'', color:null,
-    tcolor:null, scolor:null, fs:1, x:0, y:0, w:SIZE.logo[0], h:SIZE.logo[1] };
+    tcolor:null, scolor:null, fs:1, x:0, y:0, w:SIZE.logo[0], h:SIZE.logo[1],
+    ...(pageIsClean() ? { clean:true } : {}) };
   n.x = Math.round(c.x - n.w/2);
   n.y = Math.round(c.y - n.h/2);
   nodes.push(n);
@@ -218,7 +219,8 @@ function newLogoNode(){
 function newTileNode(){
   const c = centrePoint();
   const n = { id:'n'+(uid++), kind:'tile', title:'', sub:'', color:null,
-    tcolor:null, scolor:null, fs:1, x:0, y:0, w:SIZE.tile[0], h:SIZE.tile[1] };
+    tcolor:null, scolor:null, fs:1, x:0, y:0, w:SIZE.tile[0], h:SIZE.tile[1],
+    ...(pageIsClean() ? { clean:true } : {}) };
   n.x = Math.round(c.x - n.w/2);
   n.y = Math.round(c.y - n.h/2);
   nodes.push(n);
@@ -248,6 +250,7 @@ function placeIcon(e){
   const mono = iconTinted(e);
   const target = card || (isStateIcon(e) ? newTileNode() : newLogoNode());
   target.logo = uri;
+  delete target.iconCleared;
   if (mono) target.mono = true;
   else delete target.mono;
   render();

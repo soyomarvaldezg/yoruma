@@ -246,12 +246,13 @@ function detachIcon(n, at){
   const h = n.mono ? w : Math.round(glyph);
   const cx = at ? at.x : n.x + n.w + 12 + w/2;
   const cy = at ? at.y : n.y + 6 + h/2;
-  const logo = { id:'n'+(uid++), kind:'logo', title:'', sub:'', color:null,
+  const logo = { id:'n'+(uid++), kind:'logo', title:'', sub:'', color:n.color || null,
     tcolor:null, scolor:null, fs:1,
     x: Math.round(cx - w/2), y: Math.round(cy - h/2), w, h, logo:n.logo };
   if (n.mono) logo.mono = true;
   delete n.logo;
   delete n.mono;
+  n.iconCleared = true;
   nodes.push(logo);
   selectNodes([logo.id], false);
   render();

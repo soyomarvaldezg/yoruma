@@ -31,7 +31,9 @@ function loadDemo(){
   clearHistory();
 }
 function snapshot(){
-  undoStack.push(JSON.stringify({ nodes, links }));
+  undoStack.push(JSON.stringify({
+    nodes, links, clean: currentPage().clean === true
+  }));
   if (undoStack.length > 60) undoStack.shift();
   redoStack.length = 0;
 }
@@ -84,9 +86,13 @@ function undo(){
     applyDoc(d.doc);
     return;
   }
-  redoStack.push(JSON.stringify({ nodes, links }));
+  redoStack.push(JSON.stringify({
+    nodes, links, clean: currentPage().clean === true
+  }));
   if (redoStack.length > 60) redoStack.shift();
   nodes = d.nodes; links = d.links;
+  const p = currentPage();
+  if (d.clean) p.clean = true; else delete p.clean;
   S.selNodes = []; S.selLinks = [];
   render();
 }
@@ -100,9 +106,13 @@ function redo(){
     applyDoc(d.doc);
     return;
   }
-  undoStack.push(JSON.stringify({ nodes, links }));
+  undoStack.push(JSON.stringify({
+    nodes, links, clean: currentPage().clean === true
+  }));
   if (undoStack.length > 60) undoStack.shift();
   nodes = d.nodes; links = d.links;
+  const p = currentPage();
+  if (d.clean) p.clean = true; else delete p.clean;
   S.selNodes = []; S.selLinks = [];
   render();
 }
@@ -133,6 +143,31 @@ let pages = [{ id:'p1', name:'Page 1', nodes:[], links:[], view:null }];
 let pageId = 'p1';
 const pageById = id => pages.find(p => p.id === id) || pages[0];
 const currentPage = () => pageById(pageId);
+/* A page is clean if it was switched on explicitly (even while empty) or if
+   any shape on it carries the clean flag, which is how text files arrive. */
+function pageIsClean(){
+  const p = currentPage();
+  return !!(p && p.clean === true) || nodes.some(n => n.clean === true);
+}
+function nodeIsClean(n){
+  return !!(n && (n.clean === true || pageIsClean()));
+}
+function setPageClean(on){
+  syncPage();
+  const p = currentPage();
+  if (pageIsClean() === !!on){
+    if (typeof syncStyleBtn === 'function') syncStyleBtn();
+    return;
+  }
+  snapshot();
+  nodes.forEach(n => {
+    if (on) n.clean = true;
+    else delete n.clean;
+  });
+  if (on) p.clean = true; else delete p.clean;
+  render(); renderPages(); save();
+  if (typeof syncStyleBtn === 'function') syncStyleBtn();
+}
 let compare = null, deltaView = null, dragPageId = null;
 function syncPage(){
   const p = currentPage();
@@ -270,7 +305,8 @@ function duplicatePage(id){
     name: (src.name + ' copy').slice(0, 40),
     nodes: JSON.parse(JSON.stringify(src.nodes)),
     links: JSON.parse(JSON.stringify(src.links)),
-    view: src.view ? { x:src.view.x, y:src.view.y, k:src.view.k } : null
+    view: src.view ? { x:src.view.x, y:src.view.y, k:src.view.k } : null,
+    ...(src.clean === true || src.nodes.some(n => n.clean === true) ? { clean:true } : {})
   };
   pages.push(p);
   pageId = p.id;
@@ -418,7 +454,7 @@ function addPage(name){
   syncPage();
   stashHistory();
   const p = { id:'p' + (++uid), name: (name || ('Page ' + (pages.length + 1))).slice(0, 40),
-    nodes:[], links:[], view:null };
+    nodes:[], links:[], view:null, ...(pageIsClean() ? { clean:true } : {}) };
   pages.push(p);
   pageId = p.id;
   nodes = []; links = [];

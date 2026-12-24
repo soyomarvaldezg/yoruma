@@ -148,7 +148,8 @@ stage.addEventListener('pointerdown', ev => {
     snapshot();
     const n = { id:'n'+(uid++), kind:'box', title:label, sub:'', color:S.color,
       tcolor:S.tcolor, scolor:S.scolor, tint:S.tint === true, fs:1,
-      stroke:S.stroke, sharp:S.sharp, sw:S.sw, fillmode:S.fillmode, fillmode:S.fillmode,
+      stroke:S.stroke, sharp:S.sharp, sw:S.sw, fillmode:S.fillmode,
+      ...(pageIsClean() ? { clean:true } : {}),
       x:Math.round(p.x-88), y:Math.round(p.y-38), w:176, h:76 };
     nodes.push(n);
     selectNodes([n.id], false);
@@ -184,11 +185,14 @@ stage.addEventListener('pointerdown', ev => {
       selectLink(lid); render(); return;
     }
     if (hit){
-      /* Pressing the glyph peels it off and keeps dragging it, so an icon is
-         grabbed in one gesture instead of a toolbar trip. The detach already
-         took the undo snapshot, which is why this drag starts out moved. */
+      /* Pressing the glyph selects it as a loose logo and keeps dragging it,
+         so an icon is grabbed in one gesture instead of a toolbar trip. The
+         loose glyph lands where the icon was, not under an off-centre click,
+         and keeps the card's colour. */
       if (DETACH_KINDS.has(hit.kind) && iconBoxAt(hit, p, 4)){
-        const loose = detachIcon(hit, p);
+        const ib = ICON_BOXES.get(hit.id);
+        const at = ib ? { x: ib.x + ib.w/2, y: ib.y + ib.h/2 } : p;
+        const loose = detachIcon(hit, at);
         if (loose){
           drag = { items:[{ n:loose, x:loose.x, y:loose.y }], start:p, moved:true };
           cap(ev);
@@ -238,6 +242,7 @@ stage.addEventListener('pointerdown', ev => {
     snapshot();
     const n = { id:'n'+(uid++), kind:S.tool, title:'', sub:'', color:S.color,
       tcolor:S.tcolor, scolor:S.scolor, tint:S.tint === true, fs:1,
+      ...(pageIsClean() ? { clean:true } : {}),
       x:Math.round(p.x - w/2), y:Math.round(p.y - hh/2), w, h:hh };
     nodes.push(n);
     selectNodes([n.id], false);
@@ -520,6 +525,7 @@ function commit(job, end){
     snapshot();
     links.push({ id:'k'+(uid++), from:from.id, to:to.id, color:null, motion:null,
       label:'', head:true,
+      ...(pageIsClean() ? { lw:1.2 } : {}),
       fromSide: job.side || na1.side,
       fromT: job.side ? (job.sideT == null ? 0.5 : job.sideT) : na1.t,
       toSide: na2.side,
@@ -537,6 +543,7 @@ function commit(job, end){
   const n = { id:'n'+(uid++), kind:job.tool, title:'', sub:'', color:S.color,
     tcolor:S.tcolor, scolor:S.scolor, fs:1,
     stroke:S.stroke, sharp:S.sharp, sw:S.sw,
+    ...(pageIsClean() ? { clean:true } : {}),
     x:Math.round(Math.min(a.x, end.x)), y:Math.round(Math.min(a.y, end.y)),
     w:Math.round(w), h:Math.round(h) };
   nodes.push(n);

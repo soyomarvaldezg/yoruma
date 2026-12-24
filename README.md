@@ -336,6 +336,20 @@ Gateway -> API
 API -> Postgres: reads
 ```
 
+Document props go at the top: `title:`, `subtitle:`, `dir: right|down`,
+`theme: data` and `style: clean`. `style: clean` keeps the text format but
+renders icon-first white cards, moves `sub:` behind a hover note, makes arrows
+neutral unless coloured explicitly, and quiets zones and the header. It is the
+recommended look for architecture and component diagrams. On the canvas,
+**CLASSIC / CLEAN** toggles the same look for the open page; new native shapes
+inherit it, and the choice persists with the document.
+
+The colour swatches are a curated clean palette: ink `#2D3141`, charcoal
+`#343A40`, slate `#657486`, mist `#9FA8B2`, sky `#4DABF7`, indigo `#4263EB`,
+violet `#AE3EC9`, orchid `#E599F7`, magenta `#D6336C`, red `#E03131`, coral
+`#FF8787`, orange `#F76707`, amber `#F6B26B`, lime `#74B816`, green `#099268`
+and teal `#0C8599`. Soft fill is a pale wash; Solid applies the exact swatch.
+
 A shape takes these props:
 
 | Prop | Value |

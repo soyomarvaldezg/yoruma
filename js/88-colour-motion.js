@@ -7,7 +7,7 @@ document.querySelectorAll('#paint button').forEach(b => {
 });
 function buildSwatches(){
   swEl.innerHTML = '';
-  [null].concat(ACCENTS).forEach(hex => {
+  [null].concat(CLEAN_PALETTE).forEach(hex => {
     const d = document.createElement('div');
     d.className = 'sw' + (hex === null ? ' none' : '');
     if (hex) d.style.background = hex;
@@ -31,7 +31,7 @@ function buildSwatches(){
         const n = nodeAt(p, 0);
         if (n){
           snapshot();
-          if (S.paint === 'tint' && n.kind !== 'zone'){
+          if (S.paint === 'tint'){
             n.fill = hex; n.tint = !!hex;
           } else {
             n[{ line:'color', text:'tcolor', sub:'scolor' }[S.paint]] = hex;
@@ -126,7 +126,7 @@ function applyColor(hex){
   if (S.paint === 'tint'){
     if (S.selNodes.length){
       snapshot();
-      nodes.filter(n => S.selNodes.includes(n.id) && n.kind !== 'zone')
+      nodes.filter(n => S.selNodes.includes(n.id))
         .forEach(n => { n.fill = hex; n.tint = !!hex; });
       render();
     } else {
@@ -209,7 +209,7 @@ fillSegs.querySelectorAll('button').forEach(b =>
 
 /* ---------- motion / font size ---------- */
 const MODES = ['off','dots','dashes','both','live'];
-const MLABEL = { off:'OFF', dots:'DOTS', dashes:'DASHES', both:'DASHES+DOTS', live:'LIVE' };
+const MLABEL = { off:'OFF', dots:'DOTS', dashes:'DASH', both:'BOTH', live:'LIVE' };
 const motionBtn = document.getElementById('btn-motion');
 motionBtn.addEventListener('click', () => setMotion('next'));
 function setMotion(mode){

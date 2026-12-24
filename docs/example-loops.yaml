@@ -1,6 +1,7 @@
 title: Nightly backfill, live reads
 subtitle: one warehouse, two tempos
 dir: right
+style: clean
 
 zone Sources:
   card Postgres:

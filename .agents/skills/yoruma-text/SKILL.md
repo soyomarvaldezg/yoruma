@@ -22,6 +22,7 @@ title: Local mock-data pipeline
 subtitle: three sources, one grain, one dashboard
 dir: right
 theme: data
+style: clean
 
 zone Raw:
   color: "#099268"
@@ -45,8 +46,8 @@ db DuckDB:
 
 zone Operate:
   lane: bottom
-  color: "#6741D9"
-  fill: "#6741D9"
+  color: "#AE3EC9"
+  fill: "#AE3EC9"
   card Monitoring:
     sub: nightly checks
 
@@ -109,6 +110,12 @@ duckdb COPY -> DuckDB:
   (role tones by kind: stores green, queues orange, files blue, services and dashboards
   indigo, agents purple, people/clouds/shields gray; explicit `color:` still wins).
   Write `theme: data` on every data or architecture diagram unless asked otherwise.
+  `style: clean` is the recommended look for architecture, component, capability-map and
+  infrastructure diagrams: icon-first white cards, `sub:` behind a note marker with a
+  hover/selection popup, neutral arrows unless coloured explicitly, quiet zones with solid
+  borders and a small mixed-case title, and a compact header. Keep the classic default only
+  for editorial data-journey maps or when asked explicitly. On the canvas, the `CLASSIC / CLEAN`
+  top-bar toggle applies the same look to a hand-drawn page and new native shapes inherit it.
 - **Arrows take props** too, indented under the arrow line, applied to every arrow on that
   line: `color:`, `dash: true|false`, `motion: off|dots|dashes|both|live`,
   `proto:` and `host:` (shown after the label, separated by `·`),
@@ -129,6 +136,20 @@ duckdb COPY -> DuckDB:
 
 Before styling a data-architecture or capability-map diagram, read `references/architecture-and-states.md` (stage zones and colours, the compact bottom lanes, the role/loop/state table, and state colouring for current-state vs target maps).
 
+### Curated clean palette
+
+Use these hexes — they are the style-bar swatches and the clean-style palette — instead of
+inventing new ones:
+
+`#2D3141` ink · `#343A40` charcoal · `#657486` slate · `#9FA8B2` mist ·
+`#4DABF7` sky · `#4263EB` indigo · `#AE3EC9` violet · `#E599F7` orchid ·
+`#D6336C` magenta · `#E03131` red · `#FF8787` coral · `#F76707` orange ·
+`#F6B26B` amber · `#74B816` lime · `#099268` green · `#0C8599` teal
+
+Phase zones use slate, sky, green, lime, orange; bottom bands use indigo and charcoal.
+On clean zones a `fill:` is a pale wash, and `fillmode: solid` paints the exact swatch;
+keep fills as washes unless the colour is the message.
+
 ## Motion and dash conventions (use these by default)
 
 Arrows are plain lines unless the flow means something; pick the style from what the arrow
@@ -146,11 +167,11 @@ represents:
   two arrows at most: the real-time path of the diagram (a stream feeding a processor, the
   request path being discussed). Never put live on more than one arrow per zone.
 
-Colour conventions on arrows: an arrow already wears its source's hue — the
+Colour conventions on arrows: in the classic look an arrow wears its source's hue — the
 shape's own `color:`, else the phase zone it sits in, and with `theme: data`
-also the role tone — so leave arrows uncoloured and use explicit `color:` only
-to override that for meaning: gray (`#657486`) for deprecated/retiring paths,
-red (`#E03131`) for alerts or failure paths.
+also the role tone. With `style: clean` arrows are neutral by default. Either way, leave
+arrows uncoloured and use explicit `color:` only to override that for meaning: slate gray
+(`#657486`) for deprecated/retiring paths, red (`#E03131`) for alerts or failure paths.
 
 `theme: data` already colours shapes by role, so prefer the theme over hand-picking shape
 colours, and add `color:` only where it carries meaning.

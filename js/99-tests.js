@@ -665,6 +665,151 @@ if (/[?&]test/.test(location.search)){
      !wrapLines('Markdown + SQL · npm run dev',
        fitDash.w - 20, 14.5, false, 1).join(' ').includes('…'));
 
+  const cleanDoc = textDoc('style: clean\ntitle: Clean\nsubtitle: lean\n' +
+    'theme: data\nzone Work:\n  dir: right\n  card A:\n    icon: success\n' +
+    '    sub: hidden note\n  db B:\n    icon: postgres\nB -> A: reads');
+  const cleanCard = cleanDoc.nodes.find(n => n.id === 'a');
+  const cleanHeader = cleanDoc.nodes.find(n => n.kind === 'heading');
+  const cleanLink = cleanDoc.links[0];
+  ok('clean style gives compact icon-first cards and neutral arrows',
+     cleanDoc.nodes.every(n => n.clean === true) &&
+     cleanCard.w >= 140 && cleanCard.w <= 260 && cleanCard.h === 104 &&
+     cleanHeader.h === 28 && cleanLink.color === null && cleanLink.lw === 1.2);
+  const cleanParsed = parseDoc(JSON.stringify(cleanDoc));
+  ok('clean style survives the trust boundary',
+     cleanParsed.nodes.every(n => n.clean === true));
+  ok('clean style round-trips back to text',
+     /style: clean/.test(docToText(cleanParsed).text));
+  let styleBad = '';
+  try { parseText('style: neon'); } catch (e){ styleBad = e.message; }
+  ok('an unknown style fails loudly', /style is clean/.test(styleBad));
+  const cleanKeepN = nodes, cleanKeepL = links;
+  nodes = cleanDoc.nodes; links = cleanDoc.links; render();
+  const cleanCards = stage.querySelectorAll('[data-role="clean-card"]').length;
+  const cleanSubs = stage.querySelectorAll('[data-role="sub"]').length;
+  const cleanMark = stage.querySelector('g.node[data-id="a"] [data-role="note-mark"]');
+  const noteTip = document.getElementById('note-tip');
+  const cleanZoneRect = stage.querySelector('g.node[data-id="work"] rect');
+  const cleanZoneTitle = stage.querySelector('g[data-id="work"] [data-role="title"]');
+  ok('clean cards hide subtitles behind a note marker',
+     cleanCards === 2 && cleanSubs === 0 && !!cleanMark);
+  hoverId = 'a'; render();
+  ok('a clean note opens on hover',
+     noteTip.classList.contains('on') && noteTip.textContent === 'hidden note');
+  hoverId = null; render();
+  ok('the note popup hides when nothing needs it', !noteTip.classList.contains('on'));
+  S.selNodes = ['a']; render();
+  ok('a clean note opens on selection', noteTip.classList.contains('on'));
+  ok('the note popup has no default gray accent', !noteTip.style.borderLeft);
+  S.selNodes = []; render();
+  ok('clean zones use quiet titles and solid borders',
+     !!cleanZoneRect && !cleanZoneRect.getAttribute('stroke-dasharray') &&
+     !!cleanZoneTitle && cleanZoneTitle.textContent === 'Work');
+  nodes = cleanKeepN; links = cleanKeepL; render();
+
+  const skN = nodes, skL = links;
+  const skUndo = undoStack.length, skRedo = redoStack.length, skPaint = S.paint;
+  const skNode = { id:'cs1', kind:'store', title:'Store', sub:'note', color:null,
+    tcolor:null, scolor:null, fill:null, fs:1, x:100, y:100, w:140, h:104, clean:true };
+  nodes = [skNode]; links = []; S.selNodes = ['cs1']; S.selLinks = [];
+  S.paint = 'line'; render();
+  const csRect = () => stage.querySelector('g.node[data-id="cs1"] [data-role="clean-card"]');
+  applyColor('#E03131');
+  ok('clean card stroke takes the swatch colour',
+     skNode.color === '#E03131' && csRect().getAttribute('stroke') === '#E03131');
+  S.paint = 'tint'; applyColor('#099268'); render();
+  ok('clean card soft fill takes the swatch tint',
+     skNode.fill === '#099268' && skNode.tint === true &&
+     csRect().getAttribute('fill') === pastel('#099268'));
+  setFillMode('solid'); render();
+  ok('clean card solid fill matches the swatch', csRect().getAttribute('fill') === '#099268');
+  setStrokeStyle('dashed'); render();
+  ok('clean card stroke style applies', csRect().getAttribute('stroke-dasharray') === '6 5');
+  setSharp(true); render();
+  ok('clean card sharp corners apply', csRect().getAttribute('rx') === '0');
+  setStrokeSize('xl'); render();
+  ok('clean card stroke width applies', csRect().getAttribute('stroke-width') === '3.4');
+  S.paint = 'text'; applyColor('#4263EB'); render();
+  const csTitle = stage.querySelector('g.node[data-id="cs1"] [data-role="title"]');
+  ok('clean card title colour applies',
+     skNode.tcolor === '#4263EB' && !!csTitle &&
+     csTitle.getAttribute('fill') === '#4263EB');
+  const czNode = { id:'cz1', kind:'zone', title:'Zone', sub:'', color:null,
+    tcolor:null, scolor:null, fill:null, fs:1, x:100, y:100, w:300, h:200, clean:true };
+  nodes = [czNode]; links = []; S.selNodes = ['cz1']; S.paint = 'tint'; render();
+  const czRect = () => stage.querySelector('g.node[data-id="cz1"] rect:not(.ui)');
+  applyColor('#E599F7'); render();
+  ok('clean zone fill takes a soft tint',
+     czNode.fill === '#E599F7' && czNode.tint === true &&
+     czRect().getAttribute('fill') === pastel('#E599F7'));
+  setFillMode('solid'); render();
+  ok('clean zone solid fill matches the swatch', czRect().getAttribute('fill') === '#E599F7');
+  const fbNode = { id:'fb1', kind:'store', title:'Store', sub:'', color:null,
+    tcolor:null, scolor:null, fill:null, fs:1, x:100, y:100, w:140, h:104,
+    clean:true, logo:iconDataUri(iconByName('PostgreSQL')), mono:true };
+  nodes = [fbNode]; links = []; S.selNodes = []; S.selLinks = []; render();
+  const fbDetached = detachIcon(fbNode);
+  render();
+  ok('detaching a clean icon leaves no unmovable fallback glyph',
+     !!fbDetached && fbNode.iconCleared === true &&
+     !stage.querySelector('g.node[data-id="fb1"] [data-role="glyph"]'));
+  S.selNodes = ['fb1']; placeIcon(iconByName('PostgreSQL')); render();
+  ok('choosing an icon again clears the removed-icon mark',
+     !!fbNode.logo && !fbNode.iconCleared);
+  nodes = skN; links = skL; S.selNodes = []; S.selLinks = []; S.paint = skPaint;
+  undoStack.length = skUndo; redoStack.length = skRedo;
+  render(); saveNow(true);
+
+  const npKeepN = nodes, npKeepL = links;
+  const npPage = currentPage();
+  const npHadClean = npPage.clean;
+  const npUndo = undoStack.length, npRedo = redoStack.length;
+  nodes = [{ id:'nv1', kind:'box', title:'Native', sub:'note', color:null,
+    tcolor:null, scolor:null, fs:1, x:100, y:100, w:160, h:80 }];
+  links = []; delete npPage.clean; S.selNodes = []; S.selLinks = [];
+  setTool('select', 'draw'); render();
+  const styleBtn = document.getElementById('btn-style');
+  const styleWidth0 = styleBtn.getBoundingClientRect().width;
+  ok('a native page starts classic',
+     !pageIsClean() && !!styleBtn &&
+     !stage.querySelector('g.node[data-id="nv1"] [data-role="clean-card"]'));
+  styleBtn.click(); render();
+  const styleWidth1 = styleBtn.getBoundingClientRect().width;
+  ok('clean and classic labels keep the top bar from shifting',
+     Math.abs(styleWidth1 - styleWidth0) < 1);
+  ok('the style button turns a native page clean',
+     pageIsClean() && npPage.clean === true && nodes.every(n => n.clean === true) &&
+     styleBtn.getAttribute('aria-pressed') === 'true' &&
+     styleBtn.querySelector('.hlabel').textContent === 'CLEAN' &&
+     !!stage.querySelector('g.node[data-id="nv1"] [data-role="clean-card"]'));
+  const npRaw = JSON.parse(contentPayload());
+  const npReparsed = parseDoc(JSON.stringify({ format:'yoruma', version:1, ...npRaw }));
+  ok('clean page style survives save and restore',
+     npReparsed.pages.some(p => p.id === npPage.id && p.clean === true));
+  setTool('zone', 'draw');
+  drag({ x:500, y:500 }, { x:720, y:660 });
+  const nativeZone = nodes[nodes.length-1];
+  setTool('box', 'draw');
+  drag({ x:820, y:500 }, { x:960, y:560 });
+  const nativeBox = nodes[nodes.length-1];
+  setTool('select', 'draw'); render();
+  ok('native shapes drawn on a clean page inherit clean style',
+     nativeZone.kind === 'zone' && nativeZone.clean === true &&
+     nativeBox.kind === 'box' && nativeBox.clean === true &&
+     !!stage.querySelector(`g.node[data-id="${nativeBox.id}"] [data-role="clean-card"]`));
+  styleBtn.click(); render();
+  ok('the style button can return to classic',
+     !pageIsClean() && !npPage.clean && nodes.every(n => !n.clean) &&
+     styleBtn.getAttribute('aria-pressed') === 'false' &&
+     styleBtn.querySelector('.hlabel').textContent === 'CLASSIC' &&
+     !stage.querySelector('g.node[data-id="nv1"] [data-role="clean-card"]'));
+  nodes = npKeepN; links = npKeepL;
+  if (npHadClean) npPage.clean = true; else delete npPage.clean;
+  syncPage();
+  S.selNodes = []; S.selLinks = []; setTool('select', 'draw');
+  undoStack.length = npUndo; redoStack.length = npRedo;
+  render(); saveNow(true);
+
   ok('an SVG filename becomes an icon name',
      fileIconName('10128-icon-service-Azure-Synapse-Analytics.svg') ===
        'Azure Synapse Analytics' &&
@@ -829,7 +974,7 @@ if (/[?&]test/.test(location.search)){
   ok('the draw grid stays a square block of tools',
      document.querySelectorAll('#tools button').length % 4 === 0);
 
-  const headerIcons = ['btn-image','btn-motion','btn-steps','btn-present','btn-demo','btn-file']
+  const headerIcons = ['btn-image','btn-motion','btn-style','btn-steps','btn-present','btn-demo','btn-file']
     .every(id => !!document.querySelector('#' + id + ' svg.hico'));
   ok('every top-bar action carries its own glyph', headerIcons);
 
@@ -1722,6 +1867,13 @@ if (/[?&]test/.test(location.search)){
   const paintAria = Array.from(document.querySelectorAll('#paint button'))
     .every(b => !!b.getAttribute('aria-label') && !!b.hasAttribute('aria-pressed'));
   ok('controls expose labels and pressed state', ariaTools && swAria && paintAria);
+  const cleanPaletteHexes = Array.from(document.querySelectorAll('#swatches .sw'))
+    .slice(1, -1).map(d => d.dataset.hex);
+  ok('swatches use the curated clean palette',
+     cleanPaletteHexes.join() === CLEAN_PALETTE.join() &&
+     cleanPaletteHexes.includes('#657486') &&
+     cleanPaletteHexes.includes('#74B816') &&
+     cleanPaletteHexes.includes('#E599F7'));
   S.selNodes = [box.id]; S.paint = 'line'; render();
   swFocus.focus();
   const keyHex = swFocus.dataset.hex;
@@ -2482,6 +2634,33 @@ if (/[?&]test/.test(location.search)){
          nodes.length === detachKeepN.length + 2 && loose.kind === 'logo' &&
          loose.logo === wasLogo && loose.mono === true &&
          !detachCard.logo && !detachCard.mono && S.selNodes[0] === loose.id);
+      const tintedCard = { id:'det2', kind:'box', title:'Tinted', sub:'', color:'#099268',
+        tcolor:null, scolor:null, fs:1, x:200, y:2300, w:180, h:90, mono:true,
+        logo:iconDataUri(iconByName('PostgreSQL')), clean:true };
+      nodes = [tintedCard]; links = []; S.selNodes = [tintedCard.id]; render();
+      const tintedLoose = detachIcon(tintedCard);
+      render();
+      const looseLogo = tintedLoose &&
+        stage.querySelector(`g.node[data-id="${tintedLoose.id}"] [data-role="logo"]`);
+      ok('detaching an icon keeps its colour',
+         !!tintedLoose && tintedLoose.color === '#099268' && !!looseLogo &&
+         looseLogo.innerHTML.includes('#099268'));
+      const iconClickCard = { id:'ic1', kind:'box', title:'Icon click', sub:'', color:'#099268',
+        tcolor:null, scolor:null, fs:1, x:200, y:2300, w:180, h:90, mono:true,
+        logo:iconDataUri(iconByName('PostgreSQL')), clean:true };
+      nodes = [iconClickCard]; links = []; S.selNodes = []; render();
+      const icBox = ICON_BOXES.get('ic1');
+      if (icBox){
+        const icPt = { x: icBox.x + icBox.w/2, y: icBox.y + icBox.h/2 };
+        send('pointerdown', icPt); send('pointerup', icPt);
+      }
+      const clickedIcon = nodes.find(n => n.kind === 'logo');
+      const clickedLogo = clickedIcon &&
+        stage.querySelector(`g.node[data-id="${clickedIcon.id}"] [data-role="logo"]`);
+      ok('clicking an icon selects it without recolouring it',
+         !!clickedIcon && S.selNodes[0] === clickedIcon.id &&
+         clickedIcon.color === '#099268' && !!clickedLogo &&
+         clickedLogo.innerHTML.includes('#099268'));
       nodes = detachKeepN; links = detachKeepL;
       undoStack.length = detachUndo; redoStack.length = detachRedo;
       render();

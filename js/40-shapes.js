@@ -3,10 +3,14 @@ const CLOUD_D = 'M20 45 C7 45 0 37 0 27 C0 18 7 10 16 9 C20 2 28 -2 36 -2 '
               + 'C46 -2 54 5 56 14 C64 15 70 21 70 29 C70 38 63 45 54 45 Z';
 const GLYPHS = ['people','api','dashboard','cube','shield','agent','contract','video','media'];
 const LOGO_KINDS = new Set([
-  'box','ellipse','tile','store','queue','cloud','file',
+  'box','ellipse','tile','store','queue','cloud','file','table',
   'api','dashboard','cube','shield','agent','contract','video','media','people','logo'
 ]);
 const DETACH_KINDS = new Set([...LOGO_KINDS].filter(k => k !== 'tile' && k !== 'logo'));
+const CLEAN_KINDS = new Set([
+  'box','ellipse','store','queue','cloud','file','table',
+  'api','dashboard','cube','shield','agent','contract','video','media','people'
+]);
 const ICON_BOXES = new Map();
 
 
@@ -26,6 +30,16 @@ function shape(n){
   const rect = () => g.appendChild(mk('rect', {
     x, y, width:w, height:h, rx, fill:fillC, stroke, 'stroke-width':swid, ...dashed
   }));
+  if (nodeIsClean(n) && CLEAN_KINDS.has(n.kind)){
+    const cleanFill = n.tint && tintHex
+      ? (n.fillmode === 'solid' ? tintHex : pastel(tintHex))
+      : (fillOf(n) || '#FFFFFF');
+    const cleanStroke = accentOf(n) || hexA(LINE, .30);
+    g.appendChild(mk('rect', { x, y, width:w, height:h, rx:n.sharp ? 0 : 10,
+      fill:cleanFill, stroke:cleanStroke, 'stroke-width':n.sw || 1,
+      ...dashed, 'data-role':'clean-card' }));
+    return g;
+  }
   if (n.stacked && !['image','line','arrow','frame','text','heading','logo','tile'].includes(n.kind)){
     const zone = n.kind === 'zone';
     const backFill = zone
@@ -64,14 +78,24 @@ function shape(n){
       break;
     }
     case 'zone': {
+      const zclean = nodeIsClean(n);
+      const zstyle = n.stroke || (n.dash ? 'dashed' : 'solid');
+      const zdash = zstyle === 'dashed' ? { 'stroke-dasharray':'6 5' }
+        : zstyle === 'dotted' ? { 'stroke-dasharray':'2 3' } : {};
       g.appendChild(mk('rect', {
         x, y, width:w, height:h, rx:8,
-        fill: fillOf(n)
-          ? (n.fillmode === 'solid' ? fillOf(n) : pastel(fillOf(n)))
-          : 'rgba(255,255,255,.30)',
-        stroke: accentOf(n) || LINE,
-        'stroke-width':n.sw || 1.4,
-        ...(n.solid ? {} : { 'stroke-dasharray':'7 6' }),
+        fill: zclean
+          ? (fillOf(n)
+            ? (n.fillmode === 'solid'
+              ? fillOf(n)
+              : (n.tint ? pastel(fillOf(n)) : hexA(fillOf(n), .10)))
+            : (n.tint ? pastel(accentOf(n) || LINE) : 'rgba(255,255,255,.40)'))
+          : (fillOf(n)
+            ? (n.fillmode === 'solid' ? fillOf(n) : pastel(fillOf(n)))
+            : 'rgba(255,255,255,.30)'),
+        stroke: zclean ? (accentOf(n) || hexA(LINE, .40)) : (accentOf(n) || LINE),
+        'stroke-width':zclean ? (n.sw || 1) : (n.sw || 1.4),
+        ...(zclean ? zdash : (n.solid ? {} : { 'stroke-dasharray':'7 6' })),
         'pointer-events':'none'
       }));
       if (n.band && (n.title || n.logo)){
@@ -412,6 +436,49 @@ function drawText(g, n){
   const cx = n.x + n.w/2, cy = n.y + n.h/2;
 
   if (n.kind === 'line' || n.kind === 'arrow' || n.kind === 'image' || n.kind === 'frame') return;
+  const clean = nodeIsClean(n);
+  if (clean && CLEAN_KINDS.has(n.kind)){
+    const iconS = 32, gx = n.x + (n.w - iconS)/2, gy = n.y + 12;
+    if (n.logo){
+      const inner = n.mono ? monoInner(n.logo, accentOf(n) || LINE) : null;
+      if (inner){
+        const g2 = mk('g', {
+          transform:`translate(${gx.toFixed(2)},${gy.toFixed(2)}) scale(${(iconS/24).toFixed(3)})`,
+          'data-role':'logo'
+        });
+        g2.innerHTML = inner;
+        g.appendChild(g2);
+      } else {
+        g.appendChild(mk('image', { x:gx, y:gy, width:iconS, height:iconS,
+          href:n.logo, preserveAspectRatio:'xMidYMid meet', 'data-role':'logo' }));
+      }
+      ICON_BOXES.set(n.id, { x:gx, y:gy, w:iconS, h:iconS });
+    } else if (ICON[n.kind] && !n.iconCleared){
+      const g2 = mk('g', {
+        transform:`translate(${gx.toFixed(2)},${gy.toFixed(2)}) scale(${(iconS/24).toFixed(3)})`,
+        fill:'none', stroke: accentOf(n) || LINE, 'stroke-width':1.6,
+        'stroke-linecap':'round', 'stroke-linejoin':'round', 'data-role':'glyph'
+      });
+      g2.innerHTML = ICON[n.kind];
+      g.appendChild(g2);
+    }
+    const tl = wrapLines(title, n.w - 24, 14.5, false, 2);
+    const lh = 16;
+    const ty = n.y + n.h - 16 - (tl.length - 1)*lh;
+    addLines(g, cx, ty, 'middle', ink, SANS, 14.5, 600, '0', tl, lh, ST, 'title');
+    if (sub){
+      const mark = mk('g', {
+        transform:`translate(${(n.x + n.w - 13).toFixed(2)},${(n.y + 12).toFixed(2)})`,
+        fill:'none', stroke: subColorOf(n) || MUTED, 'stroke-width':1,
+        'stroke-linecap':'round', 'stroke-linejoin':'round',
+        'data-role':'note-mark', 'pointer-events':'none'
+      });
+      mark.appendChild(mk('path', { d:'M-4 -5 H1 L4 -2 V5 H-4 Z' }));
+      mark.appendChild(mk('path', { d:'M1 -5 V-2 H4 M-1.5 -1 H2 M-1.5 1.4 H2' }));
+      g.appendChild(mark);
+    }
+    return;
+  }
   if (n.kind === 'logo' || n.kind === 'tile'){
     if (!title && !sub) return;
     const tile = n.kind === 'tile';
@@ -428,6 +495,11 @@ function drawText(g, n){
     return;
   }
   if (n.kind === 'heading'){
+    if (clean){
+      addLines(g, cx, n.y + 19, 'middle', ink, SANS, 16, 600, '0',
+        title.split('\n'), 20, ST, 'title');
+      return;
+    }
     const al = n.align || 'left';
     const hx = al === 'right' ? n.x + n.w - 6 : al === 'center' ? n.x + n.w/2 : n.x + 6;
     const lines = title.split('\n').map(s => s.toUpperCase());
@@ -438,11 +510,21 @@ function drawText(g, n){
   }
   if (n.kind === 'zone'){
     if (n.band) return;
+    if (clean){
+      addLines(g, n.x + 12 + (n.logo ? 24 : 0), n.y + 21, 'start', ink, SANS,
+        13, 600, '0', [title], 0, ST, 'title');
+      return;
+    }
     addLines(g, n.x + 12 + (n.logo ? 24 : 0), n.y + 26, 'start', ink, CODE,
       17*fscale(n), W1, '.12em', [title.toUpperCase()], 0, ST, 'title');
     return;
   }
   if (n.kind === 'text'){
+    if (clean){
+      addLines(g, cx, n.y + 15, 'middle', ink, SANS, 12.5, 500, '0',
+        title.split('\n'), 16, ST, 'title');
+      return;
+    }
     const al = n.align || 'center';
     const tx = al === 'left' ? n.x + 6 : al === 'right' ? n.x + n.w - 6 : cx;
     const lh = 26*k;

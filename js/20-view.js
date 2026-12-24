@@ -45,6 +45,7 @@ function applyView(){
   if (!document.body.classList.contains('panning')){
     if (typeof placeShaper === 'function') placeShaper();
     if (typeof placeLinkbar === 'function') placeLinkbar();
+    if (typeof syncNoteTip === 'function') syncNoteTip();
   }
   if (typeof syncMinimap === 'function') syncMinimap();
 }

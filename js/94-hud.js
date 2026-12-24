@@ -6,6 +6,18 @@ function togglePanel(force){
   try { localStorage.setItem(PANEL_KEY, S.panel ? '1' : '0'); } catch (e){}
 }
 document.getElementById('btn-panel').addEventListener('click', () => togglePanel());
+const styleBtn = document.getElementById('btn-style');
+function syncStyleBtn(){
+  if (!styleBtn) return;
+  const on = pageIsClean();
+  styleBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  const lab = styleBtn.querySelector('.hlabel');
+  if (lab) lab.textContent = on ? 'CLEAN' : 'CLASSIC';
+  styleBtn.title = on
+    ? 'Clean style is on for this page — click for classic'
+    : 'Clean style for this page: icon-first cards, hover notes, quiet zones';
+}
+if (styleBtn) styleBtn.addEventListener('click', () => setPageClean(!pageIsClean()));
 document.getElementById('btn-image').addEventListener('click', () => fileInput.click());
 document.getElementById('z-in').addEventListener('click', () => zoomCenter(1.2));
 document.getElementById('z-out').addEventListener('click', () => zoomCenter(1/1.2));
@@ -403,6 +415,8 @@ function loadExample(id){
   snapshot();
   nodes = JSON.parse(JSON.stringify(ex.nodes));
   links = JSON.parse(JSON.stringify(ex.links));
+  if (pageIsClean()) nodes.forEach(n => { n.clean = true; });
+  else nodes.forEach(n => { delete n.clean; });
   S.selNodes = []; S.selLinks = [];
   trace = null; spotId = null;
   render(); fit();
@@ -496,6 +510,39 @@ function setStatus(parts){
   });
 }
 
+function syncNoteTip(){
+  const el = document.getElementById('note-tip');
+  if (!el) return;
+  const hide = () => { el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); };
+  if (document.body.classList.contains('present') ||
+      (typeof editing !== 'undefined' && editing)){ hide(); return; }
+  let n = null;
+  if (hoverId){
+    const h = byId(hoverId);
+    if (h && nodeIsClean(h) && h.sub) n = h;
+  }
+  if (!n && S.selNodes.length === 1){
+    const s = byId(S.selNodes[0]);
+    if (s && nodeIsClean(s) && s.sub) n = s;
+  }
+  if (!n){ hide(); return; }
+  el.textContent = n.sub;
+  const col = subColorOf(n);
+  el.style.borderLeft = col ? '3px solid ' + col : '';
+  el.classList.add('on');
+  el.setAttribute('aria-hidden', 'false');
+  const w = el.offsetWidth, h = el.offsetHeight;
+  const topPt = toScreen({ x:n.x + n.w/2, y:n.y });
+  const botPt = toScreen({ x:n.x + n.w/2, y:n.y + n.h });
+  let left = topPt.x - w/2;
+  let top = topPt.y - h - 10;
+  if (top < 8) top = botPt.y + 10;
+  left = Math.max(8, Math.min(window.innerWidth - w - 8, left));
+  top = Math.max(8, Math.min(window.innerHeight - h - 8, top));
+  el.style.left = left + 'px';
+  el.style.top = top + 'px';
+}
+
 function syncHud(){
   const total = S.selNodes.length + S.selLinks.length;
   const tgt = PAINT_LABEL[S.paint] || 'outline';
@@ -526,7 +573,9 @@ function syncHud(){
     ? ((links.find(l => l.id === S.selLinks[0]) || {}).motion || S.motion)
     : S.motion;
   const motionLabel = motionBtn.querySelector('.hlabel');
-  if (motionLabel) motionLabel.textContent = 'FLOW · ' + MLABEL[mode];
-  else motionBtn.textContent = 'FLOW · ' + MLABEL[mode];
+  if (motionLabel) motionLabel.textContent = 'FLOW ' + MLABEL[mode];
+  else motionBtn.textContent = 'FLOW ' + MLABEL[mode];
+  syncStyleBtn();
+  syncNoteTip();
 }
 
