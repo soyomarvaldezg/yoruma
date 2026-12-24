@@ -2310,6 +2310,34 @@ if (/[?&]test/.test(location.search)){
       undoStack.length = pasteUndo; redoStack.length = pasteRedo;
       render();
 
+      /* Text opens on the open page; the rest of the document's pages stay. */
+      const textKeepPages = pages, textKeepPage = pageId;
+      const textKeepN = nodes, textKeepL = links, textKeepUid = uid;
+      const textKeepView = { x:view.x, y:view.y, k:view.k };
+      const textKeepMotion = S.motion;
+      const textKeepUndo = undoStack.slice(), textKeepRedo = redoStack.slice();
+      const textPageA = addPage('Text A');
+      const textPageB = addPage('Text B');
+      nodes.push({ id:'preText', kind:'box', title:'Before', sub:'', color:null,
+        tcolor:null, scolor:null, fs:1, x:0, y:0, w:180, h:100 });
+      await openTextDoc('card Fresh\ncard Next\nFresh -> Next', 'fresh.yaml', true);
+      ok('opening text replaces only the open page',
+         pages.length === 3 && pageId === textPageB.id &&
+         pages.some(p => p.id === textPageA.id) &&
+         nodes.some(n => n.title === 'Fresh') && nodes.some(n => n.title === 'Next'));
+      undo();
+      ok('undo restores the page that text replaced',
+         pages.length === 3 && pageId === textPageB.id &&
+         nodes.some(n => n.title === 'Before') && !nodes.some(n => n.title === 'Fresh'));
+      pages = textKeepPages; pageId = textKeepPage;
+      nodes = textKeepN; links = textKeepL; uid = textKeepUid;
+      S.motion = textKeepMotion;
+      view.x = textKeepView.x; view.y = textKeepView.y; view.k = textKeepView.k;
+      applyView();
+      undoStack.length = 0; undoStack.push(...textKeepUndo);
+      redoStack.length = 0; redoStack.push(...textKeepRedo);
+      renderPages(); render(); saveNow(true);
+
       const RT_SRC = 'title: Round trip\nsubtitle: small\n' +
         'zone Zone A:\n  card First:\n    sub: one\n  file Second:\n' +
         'tile Run:\n  anim: poll\n  tint: true\n' +

@@ -304,9 +304,9 @@ Loading is strict:
 
 ## Text format
 
-**Open text…** loads a small declarative format, and so does a paste: copy the text and
-press `⌘V` over the canvas, or drop the saved file on it. The format is YAML-shaped.
-It needs no positions. Files are in `docs/`:
+**Open text…** loads a small declarative format into the open page and leaves the
+other pages alone; pasting the text or dropping the saved file does the same. The
+format is YAML-shaped. It needs no positions. Files are in `docs/`:
 
 - `example-text.yaml` — a small pipeline.
 - `pipeline-from-d2.yaml` — the D2 map example, redrawn.

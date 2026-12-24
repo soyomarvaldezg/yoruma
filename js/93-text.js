@@ -768,7 +768,7 @@ async function openTextDoc(text, name, quiet){
   let doc;
   try { doc = buildTextDoc(model); }
   catch (e){ toast('open failed: ' + e.message, 6000); return; }
-  if (!importText(JSON.stringify(doc), name, 'text', quiet)) return;
+  if (!importText(JSON.stringify(doc), name, 'text', quiet, true)) return;
   const wanted = model.shapes.filter(s => s.props.brand);
   for (const s of wanted){
     const n = byId(s.id);

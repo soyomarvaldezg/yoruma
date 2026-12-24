@@ -214,10 +214,24 @@ function loadDoc(doc){
   return saveNow(true);
 }
 
-function importText(text, name, label, quiet){
+function importText(text, name, label, quiet, inPage){
   let doc;
   try { doc = parseDoc(text); }
   catch (e){ toast('open failed: ' + e.message); return false; }
+  syncPage();
+  /* A text file is one diagram, so opening it onto the document replaces the
+     open page and leaves its siblings alone. A JSON file is a whole document
+     and still replaces every page. */
+  if (inPage === true){
+    const active = currentPage();
+    doc = {
+      ...doc,
+      pages: pages.map(p => p.id === active.id
+        ? { id: active.id, name: active.name, nodes: doc.nodes, links: doc.links, view: null }
+        : p),
+      page: active.id
+    };
+  }
   const conflictNote = tabConflict
     ? '\n\nAnother tab changed the saved document; opening this file overwrites that version.'
     : '';
@@ -226,9 +240,17 @@ function importText(text, name, label, quiet){
   const arrowTotal = doc.pages.reduce((n, p) => n + p.links.length, 0);
   const pageNote = pageTotal > 1 ? ` across ${pageTotal} pages` : '';
   const otherWork = pages.some(p => p.id !== pageId && (p.nodes.length || p.links.length));
-  if (!quiet && (nodes.length || links.length || otherWork || tabConflict) &&
-      !confirm(`Open ${name}?\n\nThis replaces the current document with ` +
-               `${shapeTotal} shapes and ${arrowTotal} arrows${pageNote}. Undo restores it.` + conflictNote))
+  const prompt = inPage === true
+    ? `Open ${name}?\n\nThis replaces the open page “${currentPage().name}” with ` +
+      `${doc.nodes.length} shapes and ${doc.links.length} arrows.` +
+      (pages.length > 1
+        ? ` The other ${pages.length - 1} page${pages.length === 2 ? '' : 's'} stay.`
+        : '') +
+      ' Undo restores it.' + conflictNote
+    : `Open ${name}?\n\nThis replaces the current document with ` +
+      `${shapeTotal} shapes and ${arrowTotal} arrows${pageNote}. Undo restores it.` + conflictNote;
+  const willReplace = inPage === true ? (nodes.length || links.length) : (nodes.length || links.length || otherWork);
+  if (!quiet && (willReplace || tabConflict) && !confirm(prompt))
     return false;
   tabConflict = false;
   const tb = document.getElementById('tab-warn');
