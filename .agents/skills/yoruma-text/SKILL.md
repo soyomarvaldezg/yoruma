@@ -1,6 +1,5 @@
 ---
 user-invocable: true
-disable-model-invocation: true
 name: yoruma-text
 description: >
   Write or edit yoruma diagrams in its plain-text format (YAML-shaped,
@@ -91,10 +90,10 @@ duckdb COPY -> DuckDB:
   `sub:`, `icon:` (bundled glyph, see below), `brand:` (svgl colour logo name), `tint:`,
   `stroke:` (`solid`, `dashed`, `dotted`), `size:` (`s`, `m`, `l`, `xl` — stroke width),
   `sharp:` (square corners), `fillmode:` (`soft` wash or `solid`), `band:`, `solid:`, `dash:`
-  (dashed outline), `color:` and `fill:` (`#RRGGBB`), `align:`, `anim:` and `speed:`
+  (dashed outline), `stacked:` (two cards behind a shape or zone), `color:` and `fill:` (`#RRGGBB`), `align:`, `anim:` and `speed:`
   (tiles only),
   `x:`/`y:`/`w:`/`h:` (absolute pinning — avoid it unless asked), and `dir:` on zones.
-  Zones take `dir:`, `color:`, `fill:`, `band:`, `solid:`, `dash:` and `lane:`; `fill:` on a
+  Zones take `dir:`, `color:`, `fill:`, `band:`, `solid:`, `dash:`, `stacked:` and `lane:`; `fill:` on a
   zone paints it as a pale wash, which is how subnet/VPC lanes get their tint. `lane: bottom`
   (or `top`) lifts the zone out of the flow: it stretches to the spine's width and hangs under
   (or over) every rank — that is how a cross-cutting plane reads as a full-width band.
@@ -109,6 +108,7 @@ duckdb COPY -> DuckDB:
   Write `theme: data` on every data or architecture diagram unless asked otherwise.
 - **Arrows take props** too, indented under the arrow line, applied to every arrow on that
   line: `color:`, `dash: true|false`, `motion: off|dots|dashes|both|live`,
+  `proto:` and `host:` (shown after the label, separated by `·`),
   and repeated `bend: x y` lines, one per corner, in order along the arrow
   (at most 8).
 - **`dir` is the flow axis; children with no arrows between them line up across it.**
@@ -122,100 +122,9 @@ duckdb COPY -> DuckDB:
   stacking two frames on top of each other; `x:`/`y:` pins only exist as an escape hatch.
 - End every shape and arrow line with `:`; the file then stays valid YAML.
 
-## Reading like a data architect
+## Visual conventions
 
-Name the zones after lifecycle stages and let the arrows run left to right:
-**Sources → Ingest → Transform → Serve → Consume**. Put governance and metadata, and
-platform and control, in two `lane: bottom` bands, so they span the foot of the diagram
-instead of landing as a rank beside the sources. ML and retrieval are not bands: they read
-the same zones and then go their own way, so they get a diagram of their own beside the flow.
-
-**Colour the phases.** With `theme: data` the shapes already carry their role tone; give
-each stage zone the phase `color:` below and a `fill:` of the same hue, so the lifecycle
-reads at a glance. These follow the enterprise data architecture reference
-(enterprise-data-architecture-reference): one hue per stage, one per band.
-
-| Stage | Zone `color:` |
-|---|---|
-| Sources | `#657486` gray |
-| Integration / ingestion | `#4DABF7` blue |
-| Enterprise platform — storage and processing | `#099268` green |
-| Serving / delivery | `#74B816` lime |
-| Consumption | `#F76707` orange |
-
-Storage and processing share the green: two stages to learn, one column on the map.
-
-The cross-cutting concerns are **two bands**, `lane: bottom` zones drawn in this order — the
-first hangs directly under the flow, the second below it:
-
-| Band | Zone `color:` |
-|---|---|
-| Governance & metadata | `#4263EB` indigo |
-| Platform & control | `#343A40` charcoal |
-
-Governance & metadata carries the catalog, lineage, quality, privacy, contracts, retention
-and audit that make data trustworthy. Platform & control carries access, identity,
-orchestration, CI/CD, infrastructure as code, observability, security and cost — how the
-platform is run. Follow the reference's own split: identity belongs with the platform band,
-contracts with the governance one, and a capability name beats a product name.
-
-| Stage | Role (`icon:`) | Loop (`anim:`) | State (`icon:` on a tile) |
-|---|---|---|---|
-| Sources | `object storage`, `file`, `queue` | `loading` | `success`, `error` |
-| Ingest | `pipeline`, `etl service`, `replication` | `uploading`, `sync` | `error`, `warning` |
-| Backfill | `pipeline` | `progress` at `speed: 0.5` | `warning` |
-| Transform | `etl service`, `stream processor` | `progress`, `typing` | `retry`, `error` |
-| Serve | `data warehouse`, `dashboard`, `api` | `poll` | `success`, `stale` |
-| Operate | `workflow`, `monitoring` | `heartbeat`, `poll`, `throttle` | `down`, `saturated` |
-
-- A loop tile says what is running now; a state tile says how it ended. Never imply both.
-- `throttle` is "working but limited"; `saturated` is the outcome. `down` means nothing
-  runs, so it never gets a loop.
-- Two loops per diagram at most. Everything else is a card or a state.
-
-## Capability maps: colouring what exists today
-
-Colour a card by how much of that capability exists **only on a picture of the current state**
-(brownfield: "what this pipeline uses today"). On a target picture — recommended, to-be,
-greenfield — do not colour by capability: nothing exists yet, so every card would read "missing"
-and the map looks like a failure instead of a plan. Keep the phase colours there, and when the
-gap is what the reader needs, write the current-state and the target file over the same skeleton
-so the two are compared side by side.
-
-| State (EN / ES) | Props | Reads as |
-|---|---|---|
-| Available / Disponible | `tint: true` + `color: "#2F9E44"` | exists and is in use |
-| Partial / Parcial | `tint: true` + `color: "#F59F00"` | exists, covers part of it |
-| Not available / No disponible | `dash: true` + `color: "#ADB5BD"` | missing (white card, dashed gray) |
-| Not applicable / No aplica | `tint: true` + `color: "#CED4DA"` | out of scope for this domain |
-
-- One language per diagram: labels in English or in Spanish, never both in one picture. The props
-  do not change with the language.
-- Put the reason in `sub:` (`sub: solo lotes diarios`, `sub: sin adopción`), never in the state
-  name. A qualifier such as "not available (big gap)" repeats what the colour already says.
-- No legend band: give the key once in `subtitle:` (`verde disponible · ámbar parcial · gris no
-  disponible`) and spend the canvas on capabilities, not on a full-width band that explains three
-  colours.
-- "Unused" is adoption, not availability: a capability that exists and nobody uses is Available
-  with `sub: sin adopción`. It does not earn a colour of its own.
-- **Layers are neutral; all colour belongs to the state, and only on cards.** Give every stage
-  and band zone the same gray outline (`color: "#657486"`, no `fill:`), so a layer reads from its
-  name and its order (`1 · Sources`, `2 · Integration`) and never from a hue. No colour is then
-  shared between the two meanings and nothing competes with a state. Red `#E03131` replaces the
-  missing-state gray when the absence should alarm the room, in place of it, not beside it.
-- `docs/example-capabilities.yaml` is the example to copy: one flow mapped over a published
-  reference architecture, stage zones with `dir: right` so their cards stack in a column, two
-  cross-cutting bands in unlinked rows, one state per card with the reason in `sub:`, and the
-  state key in the subtitle. Wire the stages, not the cards inside a stage — an arrow between
-  two cards turns that stage into a flow and widens the column. Keep zone names short, since a
-  zone is at least as wide as its title, and aim for a poster around 1700–2200 × 1200–1400;
-  `check` prints the canvas size and warns past 3000 px wide at over 3:1.
-- **A reference architecture is a superset: never redraw its poster.** When the source is a
-  published reference (a vendor-neutral inventory with tens of boxes), pick **one flow** through
-  it and map only the capabilities that flow touches — 30 cards or so. Keep the source's own
-  stage and capability names verbatim, mark the boxes the source says the flow does not use as
-  Not applicable, and name the flow in the `title:` so nobody reads the map as the whole
-  architecture. The `subtitle:` stays free for the state key.
+Before styling a data-architecture or capability-map diagram, read `references/architecture-and-states.md` (stage zones and colours, the two `lane: bottom` bands, the role/loop/state table, and state colouring for current-state vs target maps).
 
 ## Motion and dash conventions (use these by default)
 
@@ -245,42 +154,7 @@ colours, and add `color:` only where it carries meaning.
 
 ## Icons: `icon:` vs `brand:`
 
-- `icon:` paints a **bundled monochrome glyph** in the shape's outline colour. It works offline,
-  costs nothing in the document, and matches the diagram's palette. Prefer it. A name the pack
-  does not know is fetched as a colour logo instead, which needs the network: write
-  `icon: etl service` (a role), not `icon: dbt`.
-- `brand:` fetches the **colour logo** at import (svgl / gilbarbara / simple-icons) and stores it
-  inline. Use it only when the brand itself is the point (a vendor deck), and expect a network.
-- Vendor service names are aliases on role glyphs, so write what the box *is*:
-  `blob storage`/`cloud storage` → Object storage (but `s3` is the MinIO brand glyph);
-  `redshift`/`synapse`/`oracle atp` →
-  Data warehouse; `data factory`/`glue`/`data fusion` → ETL service; `eventbridge`/`event grid`/
-  `pubsub`/`event hubs` → Event bus; `sqs`/`service bus` → Message queue; `kinesis`/`dataflow`/
-  `stream analytics` → Stream processor; `sagemaker`/`vertex ai`/`azure ml` → ML platform;
-  `bedrock`/`gpt`/`gemini` → Generative AI; `purview`/`dataplex`/`glue catalog` → Data catalog;
-  `iceberg`/`hudi` → Table format (but `delta lake` is the Databricks glyph);
-  `golden gate`/`dms`/`cdc` → Replication;
-  also `data lake`, `managed database`, `nosql store`, `compute cluster`, `serverless`,
-  `function`, `workflow`, `pipeline`, `notebook`, `feature store`, `model registry`,
-  `model serving`, `bi workspace`, `monitoring`, `api gateway`, `edge delivery`, `network`,
-  `load balancer`, `key vault`, `identity`, `lineage`, `catalog`, `etl service`.
-- Real brands with a bundled glyph: Kafka, Spark, Airflow, Flink, Hadoop, Hive, Pulsar, Cassandra,
-  Kafka-adjacent (RabbitMQ, NATS), Postgres, MySQL, MariaDB, MongoDB, Redis, Elasticsearch,
-  ClickHouse, DuckDB, SQLite, Trino, Snowflake, Databricks (`delta lake`/`unity catalog` too),
-  Looker, Metabase, Superset, Grafana, Prometheus, Datadog, Splunk, Docker, Kubernetes, Terraform,
-  Ansible, Git/GitHub/GitLab, Airbyte, Jupyter, Streamlit, FastAPI, Python, R, Scala, Go, Rust,
-  TypeScript, Node, Pandas, NumPy, scikit-learn, PyTorch, TensorFlow, MLflow, Hugging Face,
-  NVIDIA, Cloudflare, Google Cloud/BigQuery/Sheets, Vault, Consul, Istio, etcd, InfluxDB, ScyllaDB,
-  Druid, Presto, Timescale, Supabase, PlanetScale, Cockroach, MinIO, NiFi, Prefect, Temporal, Argo,
-  Tekton, Jenkins, GitHub Actions, WireGuard/OpenVPN/Tailscale, NGINX/HAProxy/Envoy, Jaeger, Sentry,
-  PagerDuty, Jira, Confluence, Qlik, MicroStrategy, Talend, Matillion, Netdata,
-  Fluent Bit, Kibana, Logstash, Sumo Logic, New Relic.
-- No free artwork exists for Azure service tiles, Oracle, Snowplow, Fivetran, dbt Cloud, DataHub,
-  Collibra, Dagster, Kestra, Observable, or Delta Lake as a standalone logo. Use the role glyph, or tell the user to import
-  the vendor pack once: **FILE ▾ → Icons → Import pack…** accepts `.svg` files (names and tags come
-  from the filename) — AWS <https://aws.amazon.com/architecture/icons/>, Azure
-  <https://learn.microsoft.com/en-us/azure/architecture/icons/>, Google
-  <https://cloud.google.com/icons>. Their browser keeps it; the repo ships no vendor artwork.
+Read `references/icons.md` for bundled glyph vs colour logo, vendor-service role aliases, and the built-in brand glyph list.
 
 ## How the layout behaves (so you can predict it)
 
