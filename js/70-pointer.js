@@ -187,7 +187,7 @@ stage.addEventListener('pointerdown', ev => {
       /* Pressing the glyph peels it off and keeps dragging it, so an icon is
          grabbed in one gesture instead of a toolbar trip. The detach already
          took the undo snapshot, which is why this drag starts out moved. */
-      if ((hit.kind === 'box' || hit.kind === 'ellipse') && iconBoxAt(hit, p, 4)){
+      if (DETACH_KINDS.has(hit.kind) && iconBoxAt(hit, p, 4)){
         const loose = detachIcon(hit, p);
         if (loose){
           drag = { items:[{ n:loose, x:loose.x, y:loose.y }], start:p, moved:true };

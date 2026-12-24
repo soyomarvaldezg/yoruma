@@ -2,7 +2,11 @@
 const CLOUD_D = 'M20 45 C7 45 0 37 0 27 C0 18 7 10 16 9 C20 2 28 -2 36 -2 '
               + 'C46 -2 54 5 56 14 C64 15 70 21 70 29 C70 38 63 45 54 45 Z';
 const GLYPHS = ['people','api','dashboard','cube','shield','agent','contract','video','media'];
-const LOGO_KINDS = new Set(['box','ellipse','tile']);
+const LOGO_KINDS = new Set([
+  'box','ellipse','tile','store','queue','cloud','file',
+  'api','dashboard','cube','shield','agent','contract','video','media','people','logo'
+]);
+const DETACH_KINDS = new Set([...LOGO_KINDS].filter(k => k !== 'tile' && k !== 'logo'));
 const ICON_BOXES = new Map();
 
 

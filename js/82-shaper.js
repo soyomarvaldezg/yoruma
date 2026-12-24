@@ -235,7 +235,7 @@ shaper.appendChild(zoneLogoBtn);
    which drags like any other shape. `at` is where the grab happened: the glyph
    comes loose under the pointer. */
 function detachIcon(n, at){
-  if (!n || !n.logo || !['box','ellipse'].includes(n.kind)) return null;
+  if (!n || !n.logo || !DETACH_KINDS.has(n.kind)) return null;
   snapshot();
   /* The loose glyph keeps the size it wore inside the card. A logo node paints
      a monochrome glyph at 86% of its box, so that box is that much larger to
@@ -379,7 +379,7 @@ function placeShaper(){
           ? 'Remove the zone logo'
           : 'Zone logo — choose an image, or drop one on the band';
     } else if (b.dataset.detach){
-      b.style.display = n.logo && ['box','ellipse'].includes(n.kind) ? '' : 'none';
+      b.style.display = n.logo && DETACH_KINDS.has(n.kind) ? '' : 'none';
     } else if (b.dataset.align){
       b.style.display = n.kind === 'tile' ? 'none' : '';
       on = (n.align || 'center') === b.dataset.align;

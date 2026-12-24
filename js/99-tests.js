@@ -180,6 +180,27 @@ if (/[?&]test/.test(location.search)){
      nodes.length === nLogo+1 && made.kind === 'logo' && made.mono === true);
   nodes.pop(); S.selNodes = []; render();
 
+  const iconTargetKeepN = nodes, iconTargetKeepL = links;
+  const iconTargetUndo = undoStack.length, iconTargetRedo = redoStack.length;
+  const targetKinds = ['store','file','api','dashboard','people'];
+  const iconTargeted = targetKinds.every(kind => {
+    const n = { id:'it_' + kind, kind, title:kind, sub:'', color:null, tcolor:null,
+      scolor:null, fill:null, fs:1, x:100, y:100, w:SIZE[kind][0], h:SIZE[kind][1] };
+    nodes = [n]; links = []; S.selNodes = [n.id]; render();
+    const before = nodes.length;
+    placeIcon(iconByName('PostgreSQL'));
+    return nodes.length === before && !!n.logo && n.mono === true &&
+      !!stage.querySelector(`g.node[data-id="${n.id}"] [data-role="logo"]`);
+  });
+  ok('the icon picker targets every selected shape kind', iconTargeted);
+  const detachTarget = nodes[0];
+  const detachedTarget = detachIcon(detachTarget);
+  ok('an icon on a non-card shape can be peeled off',
+     !!detachedTarget && !detachTarget.logo && nodes.length === 2);
+  nodes = iconTargetKeepN; links = iconTargetKeepL; S.selNodes = []; S.selLinks = [];
+  undoStack.length = iconTargetUndo; redoStack.length = iconTargetRedo;
+  render(); saveNow(true);
+
   ok('image insert lives in the top bar, not the draw grid',
      !!document.getElementById('btn-image') &&
      !document.querySelector('#tools button[data-tool="image"]') &&
