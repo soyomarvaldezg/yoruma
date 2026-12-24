@@ -211,7 +211,7 @@ function loadDoc(doc){
   syncPageInto(pageId);
   S.motion = doc.motion;
   S.selNodes = []; S.selLinks = [];
-  hoverId = null;
+  hoverId = null; hoverLinkId = null;
   lastHit = { id:null, t:0 };
   compare = null; deltaView = null; trace = null;
   setTool('select', 'draw');
@@ -315,6 +315,55 @@ async function fontFace(family, path){
     return `@font-face{font-family:'${family}';src:url('${path}') format('truetype')}`;
   }
 }
+/* Clean style folds proto/host behind a hover note; a static export must keep
+   them, so expand every clean arrow label back to its full text. */
+function restoreCleanLinkLabels(clone){
+  clone.querySelectorAll('g[data-link]').forEach(g => {
+    const id = g.getAttribute('data-link');
+    const l = links.find(x => x.id === id);
+    if (!l) return;
+    g.querySelectorAll('[data-role="note-mark"]')
+      .forEach(el => el.remove());
+    const a = byId(l.from), b = byId(l.to);
+    if (!a || !b) return;
+    const full = linkLabel(l);
+    let t = g.querySelector('[data-role="label"]');
+    if (!full){ if (t) t.remove(); return; }
+    const k = l.fs || 1;
+    const pts = route(a, b, bendsOf(l), l);
+    const m = midPoint(pts);
+    const vertical = Math.abs(pts[pts.length-1][0]-pts[0][0]) <
+                     Math.abs(pts[pts.length-1][1]-pts[0][1]);
+    const lines = wrapLines(full, (vertical ? 130 : 210)*k, 14*k, false, 4);
+    const lh = 17*k;
+    const x = vertical ? m.x + 12*k : m.x;
+    const y = vertical ? m.y + 4*k - (lines.length - 1)*lh/2
+                       : m.y - 6*k - (lines.length - 1)*lh;
+    if (!t){
+      t = document.createElementNS(NS, 'text');
+      t.setAttribute('text-anchor', vertical ? 'start' : 'middle');
+      t.setAttribute('font-family', "'VD Sans',sans-serif");
+      t.setAttribute('font-size', String(14*k));
+      t.setAttribute('stroke', PAPER);
+      t.setAttribute('stroke-width', '2.6');
+      t.setAttribute('paint-order', 'stroke');
+      t.setAttribute('pointer-events', 'all');
+      t.setAttribute('data-role', 'label');
+      g.appendChild(t);
+    }
+    t.setAttribute('x', x);
+    t.setAttribute('y', y);
+    t.setAttribute('fill', colorAt(l.color) || MUTED);
+    while (t.firstChild) t.removeChild(t.firstChild);
+    lines.forEach((ln, i) => {
+      const sp = document.createElementNS(NS, 'tspan');
+      sp.setAttribute('x', x);
+      if (i) sp.setAttribute('dy', lh);
+      sp.textContent = ln;
+      t.appendChild(sp);
+    });
+  });
+}
 async function buildSVG(opts){
   const sel = opts && opts.sel;
   const keepNodes = sel ? new Set(S.selNodes) : null;
@@ -401,6 +450,7 @@ async function buildSVG(opts){
       if (!keepLinks.has(id) && !both) el.remove();
     });
   }
+  if (pageIsClean()) restoreCleanLinkLabels(clone);
   clone.querySelectorAll('.linkhit').forEach(el => el.remove());
   clone.querySelectorAll('[data-sel]').forEach(el => {
     el.setAttribute('stroke-width', el.getAttribute('data-lw') || '1.5');

@@ -114,6 +114,14 @@ if (/[?&]test/.test(location.search)){
   ok('icon lookup by name or alias',
      iconByName('Apache Kafka') === iconByName('kafka') &&
      iconByName('s3') === iconByName('MinIO') && iconByName('nothing here') === null);
+  ok('role glyphs cover files, containers, browsers and quality',
+     ['file', 'csv', 'container', 'podman', 'browser', 'data quality', 'dashboard',
+      'quarantine'].every(n => !!iconByName(n)) &&
+     iconByName('api').n === 'API' &&
+     iconByName('container') === iconByName('podman') &&
+     iconByName('csv').n === 'Table format' &&
+     iconByName('dashboard').n === 'BI workspace' &&
+     iconByName('quarantine').n === 'Blocked');
   const kafka = iconByName('kafka');
   const kafkaInner = monoInner(iconDataUri(kafka), '#4263EB');
   ok('mono icon swaps its ink',
@@ -667,7 +675,8 @@ if (/[?&]test/.test(location.search)){
 
   const cleanDoc = textDoc('style: clean\ntitle: Clean\nsubtitle: lean\n' +
     'theme: data\nzone Work:\n  dir: right\n  card A:\n    icon: success\n' +
-    '    sub: hidden note\n  db B:\n    icon: postgres\nB -> A: reads');
+    '    sub: hidden note\n  db B:\n    icon: postgres\nB -> A: reads\n' +
+    '  proto: HTTPS\n  host: api.example.com');
   const cleanCard = cleanDoc.nodes.find(n => n.id === 'a');
   const cleanHeader = cleanDoc.nodes.find(n => n.kind === 'heading');
   const cleanLink = cleanDoc.links[0];
@@ -701,7 +710,76 @@ if (/[?&]test/.test(location.search)){
   S.selNodes = ['a']; render();
   ok('a clean note opens on selection', noteTip.classList.contains('on'));
   ok('the note popup has no default gray accent', !noteTip.style.borderLeft);
+  ok('the note popup contrasts with the white cards',
+     getComputedStyle(noteTip).backgroundColor === 'rgb(45, 49, 65)');
   S.selNodes = []; render();
+
+  const cleanLinkG = () => stage.querySelector(`g[data-link="${cleanLink.id}"]`);
+  const cleanLinkText = g => {
+    const el = g && g.querySelector('[data-role="label"]');
+    return el ? Array.from(el.querySelectorAll('tspan')).map(x => x.textContent).join(' ')
+              : '';
+  };
+  ok('clean arrows hide their text behind a note marker',
+     cleanLinkText(cleanLinkG()) === '' &&
+     !cleanLinkG().querySelector('[data-role="label"]') &&
+     !!cleanLinkG().querySelector('[data-role="note-mark"]'));
+  const cleanRoute = route(byId(cleanLink.from), byId(cleanLink.to),
+    bendsOf(cleanLink), cleanLink);
+  send('pointermove', midPoint(cleanRoute), cleanLinkG().querySelector('.linkhit'));
+  ok('pointing at a clean arrow opens its hover note',
+     hoverLinkId === cleanLink.id && noteTip.classList.contains('on'));
+  hoverLinkId = null; hoverId = null; render();
+  hoverLinkId = cleanLink.id; render();
+  ok('a clean arrow opens its label and details on hover',
+     noteTip.classList.contains('on') &&
+     noteTip.textContent === 'reads\nproto  HTTPS\nhost   api.example.com' &&
+     noteTip.classList.contains('is-link') &&
+     getComputedStyle(noteTip).backgroundColor === 'rgb(7, 94, 111)' &&
+     !!cleanLinkG().querySelector('[data-role="link-hover-halo"]') &&
+     !cleanLinkG().querySelector('[data-role="label"]'));
+  cleanLink.color = '#4263EB'; render();
+  ok('an arrow note takes the arrow colour on its edge',
+     /3px solid/.test(noteTip.style.borderLeft));
+  cleanLink.color = null; render();
+  hoverLinkId = null; render();
+  ok('the arrow note hides with its hover', !noteTip.classList.contains('on'));
+  S.selLinks = [cleanLink.id]; render();
+  ok('a clean arrow opens its note on selection',
+     noteTip.classList.contains('on') &&
+     /^reads\n/.test(noteTip.textContent) &&
+     /proto  HTTPS/.test(noteTip.textContent) &&
+     /host   api\.example\.com/.test(noteTip.textContent));
+  cleanLink.label = ''; cleanLink.proto = ''; cleanLink.host = '';
+  hoverLinkId = cleanLink.id; render();
+  ok('an arrow with no text has no note marker or popup',
+     !cleanLinkG().querySelector('[data-role="note-mark"]') &&
+     !noteTip.classList.contains('on'));
+  cleanLink.label = 'reads'; cleanLink.proto = 'HTTPS'; cleanLink.host = 'api.example.com';
+  hoverLinkId = null; S.selLinks = []; render();
+  const longArrowLabel = 'SELECT two very long table names from the read replica ' +
+    'and join them for the nightly curated load';
+  cleanLink.label = longArrowLabel; hoverLinkId = cleanLink.id; render();
+  ok('a long clean arrow label opens in full on hover',
+     noteTip.classList.contains('on') &&
+     noteTip.textContent.startsWith(longArrowLabel) &&
+     /proto  HTTPS/.test(noteTip.textContent));
+  cleanLink.label = 'reads'; hoverLinkId = null; render();
+  document.body.classList.add('present'); render();
+  ok('present mode keeps clean arrow details visible on the line',
+     /reads · HTTPS · api\.example\.com/.test(cleanLinkText(cleanLinkG())) &&
+     !cleanLinkG().querySelector('[data-role="note-mark"]'));
+  document.body.classList.remove('present'); render();
+  const arrowEditUndo = undoStack.length, arrowEditRedo = redoStack.length;
+  editLink(cleanLink);
+  edTitle.value = 'queries';
+  commitEdit();
+  ok('editing an arrow label keeps its proto and host',
+     cleanLink.label === 'queries' && cleanLink.proto === 'HTTPS' &&
+     cleanLink.host === 'api.example.com');
+  undoStack.length = arrowEditUndo; redoStack.length = arrowEditRedo;
+  cleanLink.label = 'reads'; render();
+
   ok('clean zones use quiet titles and solid borders',
      !!cleanZoneRect && !cleanZoneRect.getAttribute('stroke-dasharray') &&
      !!cleanZoneTitle && cleanZoneTitle.textContent === 'Work');
@@ -2750,6 +2828,32 @@ if (/[?&]test/.test(location.search)){
          dxImg.includes('data:image/svg+xml;base64'));
       S.selNodes = selKeepSel.nodes; S.selLinks = selKeepSel.links;
       nodes = selKeepN; links = selKeepL; render();
+
+      const ceN = nodes, ceL = links;
+      const ceSel = { nodes:S.selNodes.slice(), links:S.selLinks.slice() };
+      nodes = [
+        { id:'cxa', kind:'box', title:'A', sub:'note', color:null, tcolor:null,
+          scolor:null, fs:1, x:100, y:100, w:180, h:100, clean:true },
+        { id:'cxb', kind:'box', title:'B', sub:'', color:null, tcolor:null,
+          scolor:null, fs:1, x:500, y:100, w:180, h:100, clean:true }
+      ];
+      links = [{ id:'cxe', from:'cxa', to:'cxb', label:'SELECT', color:null,
+        motion:null, lw:1.2, bends:[], proto:'PostgreSQL TCP',
+        host:'127.0.0.1:55434' }];
+      S.selNodes = []; S.selLinks = []; hoverLinkId = 'cxe'; render();
+      const cleanSvg = await buildSVG();
+      const cleanSvgDoc = new DOMParser().parseFromString(cleanSvg, 'image/svg+xml');
+      const cleanSvgLabel = cleanSvgDoc.querySelector('g[data-link="cxe"] [data-role="label"]');
+      const cleanSvgText = cleanSvgLabel
+        ? Array.from(cleanSvgLabel.querySelectorAll('tspan')).map(x => x.textContent).join(' ')
+        : '';
+      ok('clean arrow details survive the svg export',
+         /SELECT · PostgreSQL TCP · 127\.0\.0\.1:55434/.test(cleanSvgText) &&
+         !cleanSvgDoc.querySelector('g[data-link="cxe"] [data-role="note-mark"]') &&
+         !cleanSvgDoc.querySelector('g[data-link="cxe"] [data-role="link-hover-halo"]'));
+      hoverLinkId = null;
+      nodes = ceN; links = ceL;
+      S.selNodes = ceSel.nodes; S.selLinks = ceSel.links; render();
 
       const keepN = nodes, keepL = links, keepMotion = S.motion;
       nodes = [

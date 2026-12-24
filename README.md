@@ -338,9 +338,11 @@ API -> Postgres: reads
 
 Document props go at the top: `title:`, `subtitle:`, `dir: right|down`,
 `theme: data` and `style: clean`. `style: clean` keeps the text format but
-renders icon-first white cards, moves `sub:` behind a hover note, makes arrows
-neutral unless coloured explicitly, and quiets zones and the header. It is the
-recommended look for architecture and component diagrams. On the canvas,
+renders icon-first white cards, moves `sub:` behind a hover note, and hides
+an arrow's label, `proto:` and `host:` behind the same hover note beside a
+note marker, makes arrows neutral unless coloured explicitly, and quiets zones
+and the header. It is the recommended look for architecture and component
+diagrams. On the canvas,
 **CLASSIC / CLEAN** toggles the same look for the open page; new native shapes
 inherit it, and the choice persists with the document.
 
@@ -399,6 +401,9 @@ API -> Postgres: reads
 ```
 
 `proto` and `host` show on the line after the label, separated by `·`.
+With `style: clean` the whole arrow text — label, `proto` and `host` — moves
+into a hover note beside the same note marker cards use; arrows stay wordless
+until hovered or selected, and exports keep the full label inline.
 `motion` takes `off`, `dots`, `dashes`, `both` or `live`.
 A `bend` line adds one corner; repeat the line for more, in the order they
 appear along the arrow.

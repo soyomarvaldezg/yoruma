@@ -28,20 +28,26 @@ zone Raw:
   color: "#099268"
   fill: "#099268"
   card Landing:
+    icon: object storage
     sub: unmodified
   card Arrival checks:
+    icon: data quality
     sub: findings counted
 
 zone Standardized:
   dir: right
   card Cleanse:
+    icon: etl service
     sub: dedup, null rule
-  card sqlite3 load:
+  card SQLite load:
+    icon: sqlite
     sub: orders.db
-  card duckdb COPY:
+  card DuckDB COPY:
+    icon: duckdb
     sub: parquet
 
 db DuckDB:
+  icon: duckdb
   sub: customer_summary
 
 zone Operate:
@@ -49,14 +55,15 @@ zone Operate:
   color: "#AE3EC9"
   fill: "#AE3EC9"
   card Monitoring:
+    icon: monitoring
     sub: nightly checks
 
 Landing -> Arrival checks:
 Arrival checks -> Cleanse: pass
-Cleanse -> sqlite3 load:
-Cleanse -> duckdb COPY:
-sqlite3 load -> DuckDB:
-duckdb COPY -> DuckDB:
+Cleanse -> SQLite load:
+Cleanse -> DuckDB COPY:
+SQLite load -> DuckDB:
+DuckDB COPY -> DuckDB:
 ```
 
 ## Rules that matter
@@ -102,23 +109,37 @@ duckdb COPY -> DuckDB:
   unlinked row edge to edge (a lone child is centred). `dir: right` stacks a compact lane's
   cards in a column; arrows between a plane's own children rank them into rows and stop the
   stretch. The widest plane row sets the canvas width, so keep those rows to a few short cards.
-- **Give recognizable shapes their icon.** Every component that names a product or role takes
-  `icon:` from the bundled set (`db PostgreSQL` -> `icon: postgres`, `db DuckDB` -> `icon: duckdb`,
-  `db SQLite` -> `icon: sqlite`, object storage -> `icon: object storage`, parquet -> `icon: table format`).
+- **Every clean card takes an `icon:` or `brand:`.** A card with no icon falls back to the
+  plain box glyph (a rounded rectangle), which reads as a missing icon. Names are role words
+  from the bundled set (`db PostgreSQL` -> `icon: postgres`, `db DuckDB` -> `icon: duckdb`,
+  `db SQLite` -> `icon: sqlite`, object storage -> `icon: object storage`, parquet/CSV ->
+  `icon: table format` / `icon: csv`, container/Podman -> `icon: container` (also `icon: podman`),
+  a file -> `icon: file`, a browser -> `icon: browser`, quality checks -> `icon: data quality`,
+  quarantine/rejected -> `icon: blocked`, generic HTTP API -> `icon: api`, dashboard ->
+  `icon: dashboard`). No Podman brand glyph ships: use `icon: container` for the runtime and
+  put the runtime and container/image name in `sub:` (for example `sub: Podman · cont.
+  rappi-postgres`), keeping the product glyph on a product card (`icon: postgres`).
   Icons draw on cards, stores, files and the glyph shapes (`api`, `dashboard`, `people`).
+- **Casing follows the reader, not the parser.** Capitalize human labels and zone names
+  (`Fuentes`, `Ingesta`, `Calidad de datos`, `Tú (navegador)`) and keep official product caps
+  (`PostgreSQL`, `DuckDB`, `RustFS`, `Evidence`, `dbt-core`, `Open-Meteo API`). Keep filenames,
+  paths and commands in their exact own casing (`merchants.csv`, `orders.db`, `task run`);
+  never lowercase proper names just to match an `icon:` role name.
 - **Document props** at the top: `title:`, `subtitle:`, `dir: right|down`, `theme: data`
   (role tones by kind: stores green, queues orange, files blue, services and dashboards
   indigo, agents purple, people/clouds/shields gray; explicit `color:` still wins).
   Write `theme: data` on every data or architecture diagram unless asked otherwise.
   `style: clean` is the recommended look for architecture, component, capability-map and
   infrastructure diagrams: icon-first white cards, `sub:` behind a note marker with a
-  hover/selection popup, neutral arrows unless coloured explicitly, quiet zones with solid
-  borders and a small mixed-case title, and a compact header. Keep the classic default only
+  hover/selection popup, arrows wordless until hovered or selected — label, `proto:`/`host:`
+  live in the same hover/selection note beside a note marker — neutral arrows unless coloured
+  explicitly, quiet zones with solid borders and a small mixed-case title, and a compact header. Keep the classic default only
   for editorial data-journey maps or when asked explicitly. On the canvas, the `CLASSIC / CLEAN`
   top-bar toggle applies the same look to a hand-drawn page and new native shapes inherit it.
 - **Arrows take props** too, indented under the arrow line, applied to every arrow on that
   line: `color:`, `dash: true|false`, `motion: off|dots|dashes|both|live`,
-  `proto:` and `host:` (shown after the label, separated by `·`),
+  `proto:` and `host:` (shown after the label, separated by `·`; with `style: clean` the
+  whole arrow text appears in the hover/selection note beside a note marker),
   and repeated `bend: x y` lines, one per corner, in order along the arrow
   (at most 8).
 - **`dir` is the flow axis; children with no arrows between them line up across it.**

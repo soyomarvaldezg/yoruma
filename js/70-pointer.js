@@ -361,8 +361,17 @@ stage.addEventListener('pointermove', ev => {
   if (!pen){
     if (S.tool === 'select'){
       const h = nodeAt(p, 2);
-      const id = h && !['zone','line','arrow','image'].includes(h.kind) ? h.id : null;
-      if (id !== hoverId){ hoverId = id; render(); }
+      const textHit = h && (h.kind === 'text' || h.kind === 'heading');
+      const linkEl = !textHit && ev.target && ev.target.closest
+        ? ev.target.closest('[data-link]') : null;
+      const lid = linkEl && pageIsClean() &&
+        !document.body.classList.contains('present')
+        ? linkEl.dataset.link : null;
+      const id = !lid && h && !['zone','line','arrow','image'].includes(h.kind)
+        ? h.id : null;
+      if (id !== hoverId || lid !== hoverLinkId){
+        hoverId = id; hoverLinkId = lid; render();
+      }
     }
     return;
   }
@@ -436,7 +445,9 @@ stage.addEventListener('pointerup', ev => {
 });
 
 stage.addEventListener('pointerleave', () => {
-  if (hoverId){ hoverId = null; render(); }
+  if (hoverId || hoverLinkId){
+    hoverId = null; hoverLinkId = null; render();
+  }
 });
 
 stage.addEventListener('wheel', ev => {

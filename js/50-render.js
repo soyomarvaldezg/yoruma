@@ -44,6 +44,8 @@ function renderSoon(){
 }
 function render(){
   const lite = !!(drag || resize);
+  const cleanPage = pageIsClean();
+  const presenting = document.body.classList.contains('present');
   deltaView = compareData();
   traceSet = traceData();
   viewport.innerHTML = '';
@@ -121,6 +123,7 @@ function render(){
     const d = rounded(pts, 7);
     const col = colorAt(l.color) || LINE;
     const selected = isSelLink(l.id);
+    const hovered = cleanPage && !presenting && hoverLinkId === l.id;
     const mode = l.motion || S.motion;
     const animated = mode === 'dashes' || mode === 'both';
     const flow = animated;
@@ -142,6 +145,10 @@ function render(){
         'pointer-events':'none',
         ...(ls === 'rewired' ? { 'stroke-dasharray':'3 5' } : {}),
         'data-role':'delta-link-halo' }));
+    if (hovered)
+      g.appendChild(mk('path', { d, fill:'none', stroke: col,
+        'stroke-width': lw + 8, 'stroke-linecap':'round', opacity:'.12',
+        'pointer-events':'none', class:'ui', 'data-role':'link-hover-halo' }));
     g.appendChild(mk('path', { d, fill:'none', stroke: col || LINE,
       'stroke-width': selected ? Math.max(2.6, lw + 1.1) : lw, 'stroke-linecap':'round',
       'marker-end': l.head === false ? 'none' : `url(#${markerId(col || LINE)})`,
@@ -179,27 +186,49 @@ function render(){
       if (!dimPrev.has(l.id)) g.classList.add('dimmed');
       dimNow.add(l.id);
     }
-    const shown = linkLabel(l);
-    if (shown){
-      const m = midPoint(pts);
-      const vertical = Math.abs(pts[pts.length-1][0]-pts[0][0]) <
-                       Math.abs(pts[pts.length-1][1]-pts[0][1]);
-      const k = l.fs || 1;
-      const lines = wrapLines(shown, (vertical ? 130 : 210)*k, 14*k, false, 4);
-      const x = vertical ? m.x + 12*k : m.x;
-      const lh = 17*k;
-      const y = vertical ? m.y + 4*k - (lines.length - 1)*lh/2
-                         : m.y - 6*k - (lines.length - 1)*lh;
+    const k = l.fs || 1;
+    const m = midPoint(pts);
+    const vertical = Math.abs(pts[pts.length-1][0]-pts[0][0]) <
+                     Math.abs(pts[pts.length-1][1]-pts[0][1]);
+    const cleanLink = cleanPage && !presenting;
+    /* Clean keeps the canvas quiet: the whole arrow text is a hover note,
+       while classic and present show the joined label on the line. */
+    const labelText = cleanLink ? '' : linkLabel(l);
+    const lines = labelText
+      ? wrapLines(labelText, (vertical ? 130 : 210)*k, 14*k, false, 4)
+      : [];
+    const hasNote = cleanLink && linkHasNote(l);
+    const lh = 17*k;
+    const x = vertical ? m.x + 12*k : m.x;
+    const y = lines.length
+      ? (vertical ? m.y + 4*k - (lines.length - 1)*lh/2
+                  : m.y - 6*k - (lines.length - 1)*lh)
+      : m.y;
+    if (lines.length){
       const t = mk('text', { x, y, 'text-anchor': vertical ? 'start' : 'middle',
         'font-family':"'VD Sans',sans-serif", 'font-size':String(14*k),
-        fill: colorAt(l.color) || MUTED, stroke:PAPER, 'stroke-width':'2.6',
-        'paint-order':'stroke', 'pointer-events':'all', 'data-role':'label' });
+        fill: colorAt(l.color) || MUTED,
+        stroke:PAPER, 'stroke-width':'2.6', 'paint-order':'stroke',
+        'pointer-events':'all', 'data-role':'label' });
       lines.forEach((ln, i) => {
         const sp = mk('tspan', { x, dy: i ? lh : 0 });
         sp.textContent = ln;
         t.appendChild(sp);
       });
       g.appendChild(t);
+    }
+    if (hasNote){
+      const mx = vertical ? m.x + 12*k : m.x;
+      const my = m.y - 10*k;
+      const mark = mk('g', {
+        transform:`translate(${mx.toFixed(2)},${my.toFixed(2)})`,
+        fill:'none', stroke: colorAt(l.color) || MUTED, 'stroke-width':1,
+        'stroke-linecap':'round', 'stroke-linejoin':'round',
+        'data-role':'note-mark', 'pointer-events':'none'
+      });
+      mark.appendChild(mk('path', { d:'M-4 -5 H1 L4 -2 V5 H-4 Z' }));
+      mark.appendChild(mk('path', { d:'M1 -5 V-2 H4 M-1.5 -1 H2 M-1.5 1.4 H2' }));
+      g.appendChild(mark);
     }
     world.appendChild(g);
     drawn.push({ link:l, d, mode, col });

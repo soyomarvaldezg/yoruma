@@ -5,6 +5,8 @@
   costs nothing in the document, and matches the diagram's palette. Prefer it. A name the pack
   does not know is fetched as a colour logo instead, which needs the network: write
   `icon: etl service` (a role), not `icon: dbt`.
+- In `style: clean` give **every card** an `icon:` or `brand:`. A card with neither falls back
+  to the plain box glyph (a rounded rectangle), which reads as a broken/missing icon.
 - `brand:` fetches the **colour logo** at import (svgl / gilbarbara / simple-icons) and stores it
   inline. Use it only when the brand itself is the point (a vendor deck), and expect a network.
 - Vendor service names are aliases on role glyphs, so write what the box *is*:
@@ -19,7 +21,12 @@
   also `data lake`, `managed database`, `nosql store`, `compute cluster`, `serverless`,
   `function`, `workflow`, `pipeline`, `notebook`, `feature store`, `model registry`,
   `model serving`, `bi workspace`, `monitoring`, `api gateway`, `edge delivery`, `network`,
-  `load balancer`, `key vault`, `identity`, `lineage`, `catalog`, `etl service`.
+  `load balancer`, `key vault`, `identity`, `lineage`, `catalog`, `etl service`;
+  role glyphs for the gaps: `file`/`csv` → File (or Table format for `csv`), `container`/
+  `podman` → Container (no Podman brand glyph — name the runtime and container in `sub:`;
+  `docker` stays the Docker brand glyph), `browser`/`navegador` → Browser, `data quality`/
+  validation → Data quality, `dashboard` → BI workspace, `quarantine`/rejected → Blocked,
+  generic `api`/REST → API (`fastapi` is FastAPI).
 - Real brands with a bundled glyph: Kafka, Spark, Airflow, Flink, Hadoop, Hive, Pulsar, Cassandra,
   Kafka-adjacent (RabbitMQ, NATS), Postgres, MySQL, MariaDB, MongoDB, Redis, Elasticsearch,
   ClickHouse, DuckDB, SQLite, Trino, Snowflake, Databricks (`delta lake`/`unity catalog` too),

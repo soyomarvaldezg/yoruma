@@ -67,7 +67,7 @@ function applyDoc(d){
   syncPageInto(pageId);
   S.motion = d.motion;
   S.selNodes = []; S.selLinks = [];
-  hoverId = null; lastHit = { id:null, t:0 };
+  hoverId = null; hoverLinkId = null; lastHit = { id:null, t:0 };
   compare = null; deltaView = null; trace = null;
   scanIds();
   pageHist = new WeakMap();
@@ -165,6 +165,7 @@ function setPageClean(on){
     else delete n.clean;
   });
   if (on) p.clean = true; else delete p.clean;
+  hoverLinkId = null;
   render(); renderPages(); save();
   if (typeof syncStyleBtn === 'function') syncStyleBtn();
 }
@@ -441,7 +442,7 @@ function switchPage(id){
   links = p.links;
   useHistory(p);
   S.selNodes = []; S.selLinks = [];
-  hoverId = null; lastHit = { id:null, t:0 };
+  hoverId = null; hoverLinkId = null; lastHit = { id:null, t:0 };
   inked = inked; // ink is global, not per page
   render();
   if (p.view){ view.x = p.view.x; view.y = p.view.y; view.k = p.view.k; applyView(); }

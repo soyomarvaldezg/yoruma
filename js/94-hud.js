@@ -516,27 +516,67 @@ function syncNoteTip(){
   const hide = () => { el.classList.remove('on'); el.setAttribute('aria-hidden', 'true'); };
   if (document.body.classList.contains('present') ||
       (typeof editing !== 'undefined' && editing)){ hide(); return; }
-  let n = null;
+  let n = null, l = null;
   if (hoverId){
     const h = byId(hoverId);
     if (h && nodeIsClean(h) && h.sub) n = h;
   }
-  if (!n && S.selNodes.length === 1){
+  if (!n && hoverLinkId && pageIsClean()){
+    const h = links.find(x => x.id === hoverLinkId);
+    if (h && linkHasNote(h)) l = h;
+  }
+  if (!n && !l && S.selNodes.length === 1){
     const s = byId(S.selNodes[0]);
     if (s && nodeIsClean(s) && s.sub) n = s;
   }
-  if (!n){ hide(); return; }
-  el.textContent = n.sub;
-  const col = subColorOf(n);
+  if (!n && !l && !S.selNodes.length && pageIsClean() && S.selLinks.length === 1){
+    const h = links.find(x => x.id === S.selLinks[0]);
+    if (h && linkHasNote(h)) l = h;
+  }
+  if (!n && !l){ hide(); return; }
+  if (n){
+    el.textContent = n.sub;
+    el.classList.remove('is-link');
+    const col = subColorOf(n);
+    el.style.borderLeft = col ? '3px solid ' + col : '';
+    el.classList.add('on');
+    el.setAttribute('aria-hidden', 'false');
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const topPt = toScreen({ x:n.x + n.w/2, y:n.y });
+    const botPt = toScreen({ x:n.x + n.w/2, y:n.y + n.h });
+    let left = topPt.x - w/2;
+    let top = topPt.y - h - 10;
+    if (top < 8) top = botPt.y + 10;
+    left = Math.max(8, Math.min(window.innerWidth - w - 8, left));
+    top = Math.max(8, Math.min(window.innerHeight - h - 8, top));
+    el.style.left = left + 'px';
+    el.style.top = top + 'px';
+    return;
+  }
+  const a = byId(l.from), b = byId(l.to);
+  if (!a || !b){ hide(); return; }
+  el.textContent = linkNoteText(l);
+  el.classList.add('is-link');
+  const col = colorAt(l.color);
   el.style.borderLeft = col ? '3px solid ' + col : '';
   el.classList.add('on');
   el.setAttribute('aria-hidden', 'false');
   const w = el.offsetWidth, h = el.offsetHeight;
-  const topPt = toScreen({ x:n.x + n.w/2, y:n.y });
-  const botPt = toScreen({ x:n.x + n.w/2, y:n.y + n.h });
-  let left = topPt.x - w/2;
-  let top = topPt.y - h - 10;
-  if (top < 8) top = botPt.y + 10;
+  const pts = route(a, b, bendsOf(l), l);
+  const m = midPoint(pts);
+  const vertical = Math.abs(pts[pts.length-1][0]-pts[0][0]) <
+                   Math.abs(pts[pts.length-1][1]-pts[0][1]);
+  const pt = toScreen(m);
+  let left, top;
+  if (vertical){
+    left = pt.x - w - 16;
+    top = pt.y - h/2;
+    if (left < 8){ left = pt.x + 16; top = pt.y + 16; }
+  } else {
+    left = pt.x - w/2;
+    top = pt.y + 16;
+    if (top + h > window.innerHeight - 8) top = pt.y - h - 16;
+  }
   left = Math.max(8, Math.min(window.innerWidth - w - 8, left));
   top = Math.max(8, Math.min(window.innerHeight - h - 8, top));
   el.style.left = left + 'px';

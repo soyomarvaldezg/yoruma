@@ -36,6 +36,26 @@ function linkLabel(l){
     .filter(Boolean)
     .join(' · ');
 }
+/* Clean arrows hide their text behind a hover note, the way clean cards fold
+   `sub`; the note carries the action label and the connection detail. */
+function linkDetails(l){
+  if (!l) return '';
+  const rows = [];
+  if (l.proto) rows.push('proto  ' + l.proto);
+  if (l.host) rows.push('host   ' + l.host);
+  return rows.join('\n');
+}
+function linkHasNote(l){
+  return !!(l && (l.label || l.proto || l.host));
+}
+function linkNoteText(l){
+  if (!l) return '';
+  const parts = [];
+  if (l.label) parts.push(String(l.label));
+  const rows = linkDetails(l);
+  if (rows) parts.push(rows);
+  return parts.join('\n');
+}
 const dedupePoints = pts => pts.filter((p, i) => i === 0 ||
   Math.abs(p[0] - pts[i-1][0]) > 0.5 || Math.abs(p[1] - pts[i-1][1]) > 0.5);
 

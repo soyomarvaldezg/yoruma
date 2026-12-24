@@ -204,7 +204,7 @@ let trace = null, traceSet = null;
 let inked = [];
 const INK_KEY = 'yoruma.ink.v1';
 const INK_MAX = 3e5;
-let hoverId = null, rafPending = false;
+let hoverId = null, hoverLinkId = null, rafPending = false;
 let editing = null, lastHit = { id:null, t:0 };
 
 const byId = id => nodes.find(n => n.id === id);
