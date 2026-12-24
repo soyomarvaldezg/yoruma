@@ -354,15 +354,19 @@ A shape takes these props:
 | `align` | `left`, `center` or `right` |
 | `x` `y` `w` `h` | A fixed position or size. Avoid it unless you need it |
 
-A zone takes `dir`, `color`, `fill`, `band`, `solid`, `dash`, `lane` and `stacked`.
+A zone takes `dir`, `color`, `fill`, `band`, `solid`, `dash`, `lane`, `stretch` and `stacked`.
 `stacked: true` draws two cards behind a shape or zone for repeated instances.
 A `fill` tints the whole zone as one wash.
 `dir` is the flow axis, not the row axis: children that point at each other
 read left to right with `dir: right`. Children with no arrows between them
 line up in a row with `dir: down`.
-`lane: bottom` (or `top`) lifts the zone out of the flow: it stretches to the
-width of the diagram and hangs under (or over) every rank — the spelling of a
-cross-cutting plane.
+`lane: bottom` (or `top`) lifts the zone out of the flow and hangs it under
+(or over) every rank. Lanes hug their cards by default and compact lanes sit
+side by side, centered under the diagram. Add `stretch: true` when a
+cross-cutting plane should span the spine width and spread its row edge to edge.
+
+Shapes widen automatically so long titles and subtitles do not clip. Set `w:`
+or `h:` to pin a size when you need one.
 
 `tile Name` draws an icon tile. It takes an `icon:` like any other shape.
 A `color:` wins; otherwise the icon keeps a hue of its own, and a state glyph

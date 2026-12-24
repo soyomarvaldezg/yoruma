@@ -129,6 +129,7 @@ zone 6 · Consumption:
 
 zone Governance & Metadata:
   lane: bottom
+  stretch: true
   color: "#657486"
   card Enterprise Catalog:
     sub: 40% of datasets scanned
@@ -154,6 +155,7 @@ zone Governance & Metadata:
 
 zone Platform & Control:
   lane: bottom
+  stretch: true
   color: "#657486"
   card Access Management:
     sub: role based

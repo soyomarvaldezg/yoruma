@@ -144,28 +144,32 @@ function shape(n){
       break;
     case 'api': case 'dashboard': case 'cube': case 'shield':
     case 'agent': case 'contract': case 'video': case 'media': {
-      const S0 = Math.max(16, Math.min(w*0.6, h*0.62, 170));
-      const sc = S0/24;
-      const g2 = mk('g', {
-        transform:`translate(${(x+w/2-S0/2).toFixed(2)},${(y+h*0.33-S0/2).toFixed(2)}) scale(${sc.toFixed(3)})`,
-        fill:'none', stroke, 'stroke-width':swid,
-        'stroke-linecap':'round', 'stroke-linejoin':'round', ...dashed
-      });
-      g2.innerHTML = ICON[n.kind];
-      g.appendChild(g2);
+      if (!n.logo){
+        const S0 = Math.max(16, Math.min(w*0.6, h*0.62, 170));
+        const sc = S0/24;
+        const g2 = mk('g', {
+          transform:`translate(${(x+w/2-S0/2).toFixed(2)},${(y+h*0.33-S0/2).toFixed(2)}) scale(${sc.toFixed(3)})`,
+          fill:'none', stroke, 'stroke-width':swid,
+          'stroke-linecap':'round', 'stroke-linejoin':'round', ...dashed
+        });
+        g2.innerHTML = ICON[n.kind];
+        g.appendChild(g2);
+      }
       break;
     }
     case 'people': {
-      const sc = Math.max(0.7, Math.min(w/140, h/90, 2.8));
-      const cx = x + w/2, top = y + 12*sc;
-      const X = v => cx + v*sc, Y = v => top + v*sc, R = v => v*sc;
-      g.appendChild(mk('circle', { cx:X(20), cy:Y(14), r:R(9), fill:'none', stroke,
-        'stroke-width':1.1, opacity:.55 }));
-      g.appendChild(mk('path', { d:`M${X(2)},${Y(40)} c0,${-12*sc} ${8*sc},${-18*sc} ${18*sc},${-18*sc} c${10*sc},0 ${18*sc},${6*sc} ${18*sc},${18*sc}`,
-        fill:'none', stroke, 'stroke-width':1.1, opacity:.55 }));
-      g.appendChild(mk('circle', { cx:X(-10), cy:Y(16), r:R(11), fill:fillC, stroke, 'stroke-width':1.2 }));
-      g.appendChild(mk('path', { d:`M${X(-32)},${Y(44)} c0,${-14*sc} ${10*sc},${-21*sc} ${22*sc},${-21*sc} c${12*sc},0 ${22*sc},${7*sc} ${22*sc},${21*sc}`,
-        fill:fillC, stroke, 'stroke-width':1.2 }));
+      if (!n.logo){
+        const sc = Math.max(0.7, Math.min(w/140, h/90, 2.8));
+        const cx = x + w/2, top = y + 12*sc;
+        const X = v => cx + v*sc, Y = v => top + v*sc, R = v => v*sc;
+        g.appendChild(mk('circle', { cx:X(20), cy:Y(14), r:R(9), fill:'none', stroke,
+          'stroke-width':1.1, opacity:.55 }));
+        g.appendChild(mk('path', { d:`M${X(2)},${Y(40)} c0,${-12*sc} ${8*sc},${-18*sc} ${18*sc},${-18*sc} c${10*sc},0 ${18*sc},${6*sc} ${18*sc},${18*sc}`,
+          fill:'none', stroke, 'stroke-width':1.1, opacity:.55 }));
+        g.appendChild(mk('circle', { cx:X(-10), cy:Y(16), r:R(11), fill:fillC, stroke, 'stroke-width':1.2 }));
+        g.appendChild(mk('path', { d:`M${X(-32)},${Y(44)} c0,${-14*sc} ${10*sc},${-21*sc} ${22*sc},${-21*sc} c${12*sc},0 ${22*sc},${7*sc} ${22*sc},${21*sc}`,
+          fill:fillC, stroke, 'stroke-width':1.2 }));
+      }
       break;
     }
     case 'frame':
@@ -452,6 +456,24 @@ function drawText(g, n){
     return;
   }
   if (GLYPHS.includes(n.kind)){
+    if (n.logo){
+      const S0 = Math.max(16, Math.min(n.w*0.6, n.h*0.62, 170));
+      const gx = n.x + (n.w - S0)/2, gy = n.y + n.h*0.33 - S0/2;
+      const inner = n.mono ? monoInner(n.logo, accentOf(n) || LINE) : null;
+      if (inner){
+        const g2 = mk('g', {
+          transform:`translate(${gx.toFixed(2)},${gy.toFixed(2)}) scale(${(S0/24).toFixed(3)})`,
+          'data-role':'logo'
+        });
+        g2.innerHTML = inner;
+        g.appendChild(g2);
+      } else {
+        g.appendChild(mk('image', { x:gx.toFixed(2), y:gy.toFixed(2),
+          width:String(S0), height:String(S0), href:n.logo,
+          preserveAspectRatio:'xMidYMid meet', 'data-role':'logo' }));
+      }
+      ICON_BOXES.set(n.id, { x:gx, y:gy, w:S0, h:S0 });
+    }
     addLines(g, cx, n.y + n.h - 34*sc, 'middle', ink, SANS, 18*k, W1, '0',
       wrapLines(title, n.w - 20, 18*k, false, 1), 0, ST, 'title');
     if (sub)

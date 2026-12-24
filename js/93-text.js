@@ -177,15 +177,16 @@ function parseText(src){
         parent.props.theme = value;
         return;
       }
-      if (!['dir','color','fill','band','solid','dash','lane','stacked'].includes(key))
+      if (!['dir','color','fill','band','solid','dash','lane','stacked','stretch'].includes(key))
         throw textErr(no, parent.scope === 'zone'
-          ? 'unknown property “' + key + '” (zones take dir, color, fill, band, solid, dash, lane, stacked)'
+          ? 'unknown property “' + key + '” (zones take dir, color, fill, band, solid, dash, lane, stacked, stretch)'
           : 'unknown setting “' + key + '”');
       if (key === 'dir'){
         if (!TEXT_DIRS.has(value)) throw textErr(no, 'dir is right or down');
       } else if (key === 'lane'){
         if (!TEXT_LANES.has(value)) throw textErr(no, 'lane is bottom or top');
-      } else if (key === 'band' || key === 'solid' || key === 'dash' || key === 'stacked'){
+      } else if (key === 'band' || key === 'solid' || key === 'dash' ||
+                 key === 'stacked' || key === 'stretch'){
         parent.props[key] = textBool(value, no, key);
         return;
       } else {
@@ -412,9 +413,62 @@ function textPack(members, links, dir, byId){
   return down ? { w: spanMax, h: cursorAlong } : { w: cursorAlong, h: spanMax };
 }
 
+const textNorm = v => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+function wrapFits(text, maxW, size, mono, maxLines){
+  const norm = textNorm(text);
+  if (!norm) return { ok:true, lines:[] };
+  const per = size * (mono ? 0.66 : 0.58);
+  const lines = wrapLines(norm, maxW, size, mono, maxLines);
+  return {
+    ok: lines.join(' ') === norm &&
+        lines.every(ln => ln.length * per <= maxW + 0.01),
+    lines
+  };
+}
+const TEXT_FIT_SKIP = new Set(['text','heading','logo','tile','line','arrow','image','frame','zone']);
+function textFitsShape(s, w, h){
+  const sub = textNorm(s.props.sub);
+  const k = nodeScale({ kind:s.kind, w, h });
+  if (GLYPHS.includes(s.kind)){
+    const maxW = w - 20;
+    return wrapFits(s.name, maxW, 18*k, false, 1).ok &&
+      (!sub || wrapFits(sub, maxW, 14.5*k, false, 1).ok);
+  }
+  if (s.kind === 'table'){
+    if (textNorm(s.name).length * 16*k * 0.66 > w - 24) return false;
+    return !sub || wrapFits(sub, w - 28, 15*k, false, 3).ok;
+  }
+  const icon = !!(s.props.icon || s.props.brand);
+  const indent = icon ? 60*k : 0;
+  const maxW = Math.max(20, w - 26 - indent);
+  const tf = wrapFits(s.name, maxW, 18*k, !sub, 2);
+  const sf = sub ? wrapFits(sub, maxW, 15.5*k, false, 2) : { ok:true, lines:[] };
+  if (!tf.ok || !sf.ok) return false;
+  const needH = tf.lines.length*21*k +
+    (sf.lines.length ? sf.lines.length*19.5*k + 3 + 5 : 0) + 18*k;
+  return needH <= h + 0.01;
+}
+function textFitWidth(s){
+  if (TEXT_FIT_SKIP.has(s.kind)) return 0;
+  const dw = SIZE[s.kind][0];
+  const h = s.props.h != null ? s.props.h : SIZE[s.kind][1];
+  const cap = 420;
+  if (textFitsShape(s, dw, h)) return dw;
+  if (!textFitsShape(s, cap, h)) return cap;
+  let lo = dw, hi = cap;
+  for (let i = 0; i < 16; i++){
+    const mid = (lo + hi) / 2;
+    if (textFitsShape(s, mid, h)) hi = mid; else lo = mid;
+  }
+  return Math.ceil(hi);
+}
+
 function textSize(s, rootDir, byId, links){
   if (s.kind !== 'zone'){
-    s._w = s.props.w != null ? s.props.w : SIZE[s.kind][0];
+    const w = s.props.w != null
+      ? s.props.w
+      : Math.max(SIZE[s.kind][0], textFitWidth(s));
+    s._w = w;
     s._h = s.props.h != null ? s.props.h : SIZE[s.kind][1];
     return;
   }
@@ -439,11 +493,13 @@ function buildTextDoc(model){
   };
   const top = topAll.filter(s => !laneOf(s));
   const bb = textPack(top, model.links, rootDir, model.byId);
-  /* Lane zones skip the ranking: they stretch to the width of the spine and
-     hang below or above it, so a cross-cutting plane reads as a full-width
-     band instead of a rank at the head of the flow. */
-  const laneW = Math.max(bb.w,
-    ...lanes.bottom.map(s => s._w), ...lanes.top.map(s => s._w));
+  /* Lanes skip the ranking and hang below or above the spine. Compact lanes
+     hug their cards and sit side by side, centered under the diagram; a
+     `stretch: true` lane spans the spine width instead and spreads its row
+     edge to edge for a cross-cutting plane. */
+  const laneStretch = s => s.props.stretch === true;
+  const stretched = [...lanes.bottom, ...lanes.top].filter(laneStretch);
+  const laneW = Math.max(bb.w, ...stretched.map(s => s._w));
   const stretch = s => {
     const extra = laneW - s._w;
     if (extra <= 0) return;
@@ -456,14 +512,44 @@ function buildTextDoc(model){
     const by = [...kids].sort((a, b) => a.rel.x - b.rel.x);
     by.forEach((c, i) => { c.rel.x += extra * i / (by.length - 1); });
   };
+  const laneRows = list => {
+    const rows = [];
+    list.forEach(s => {
+      if (laneStretch(s)) rows.push([s]);
+      else {
+        const last = rows[rows.length - 1];
+        if (last && !laneStretch(last[0])) last.push(s);
+        else rows.push([s]);
+      }
+    });
+    return rows;
+  };
   let below = bb.h + TEXT_ZGAP;
-  lanes.bottom.forEach(s => {
-    stretch(s); s.rel = { x: 0, y: below }; below += s._h + TEXT_ZGAP;
-  });
   let above = -TEXT_ZGAP;
-  lanes.top.forEach(s => {
-    stretch(s); s.rel = { x: 0, y: above - s._h }; above = s.rel.y - TEXT_ZGAP;
-  });
+  const placeLanes = (list, side) => {
+    laneRows(list).forEach(row => {
+      if (row.length === 1 && laneStretch(row[0])){
+        const s = row[0];
+        stretch(s);
+        s.rel = side === 'bottom' ? { x:0, y:below } : { x:0, y:above - s._h };
+        if (side === 'bottom') below += s._h + TEXT_ZGAP;
+        else above = s.rel.y - TEXT_ZGAP;
+        return;
+      }
+      const rowW = row.reduce((sum, s) => sum + s._w, 0) + TEXT_ZGAP * (row.length - 1);
+      const rowH = Math.max(...row.map(s => s._h));
+      let x = (bb.w - rowW) / 2;
+      const y = side === 'bottom' ? below : above - rowH;
+      row.forEach(s => {
+        s.rel = { x, y: y + (rowH - s._h) / 2 };
+        x += s._w + TEXT_ZGAP;
+      });
+      if (side === 'bottom') below += rowH + TEXT_ZGAP;
+      else above = y - TEXT_ZGAP;
+    });
+  };
+  placeLanes(lanes.bottom, 'bottom');
+  placeLanes(lanes.top, 'top');
   const place = (s, ox, oy) => {
     if (s.props.x != null && s.props.y != null){ s._x = s.props.x; s._y = s.props.y; }
     else { s._x = ox + s.rel.x; s._y = oy + s.rel.y; }
@@ -487,6 +573,7 @@ function buildTextDoc(model){
     if (p.stacked) n.stacked = true;
     if (p.band) n.band = true;
     if (p.lane) n.lane = p.lane;
+    if (p.stretch) n.stretch = true;
     if (p.dir) n.dir = p.dir;
     if (p.solid) n.solid = true;
     if (p.dash) n.dash = true;
@@ -702,6 +789,7 @@ function docToText(doc){
       if (n.solid) prop(depth, 'solid', 'true');
       if (n.band) prop(depth, 'band', 'true');
       if (n.lane) prop(depth, 'lane', n.lane);
+      if (n.stretch) prop(depth, 'stretch', 'true');
       if (n.dir && n.dir !== 'down') prop(depth, 'dir', n.dir);
     } else {
       if (textValue(n.sub)) prop(depth, 'sub', textValue(n.sub));

@@ -612,6 +612,38 @@ if (/[?&]test/.test(location.search)){
      /reads · HTTPS · api\.example\.com/.test(portShown));
   nodes = portKeepN; links = portKeepL; render();
 
+  const glyphKeepN = nodes, glyphKeepL = links;
+  const glyphNames = { frankfurter:'FastAPI', evidence:'BI workspace', usuario:'Identity' };
+  const glyphDoc = textDoc('api Frankfurter:\n  icon: fastapi\n' +
+    'dashboard Evidence:\n  icon: bi workspace\n' +
+    'people Usuario:\n  icon: identity');
+  glyphDoc.nodes.forEach(n => {
+    const ic = iconByName(glyphNames[n.id]);
+    if (ic){ n.logo = iconDataUri(ic); n.mono = true; }
+  });
+  nodes = glyphDoc.nodes; links = glyphDoc.links; render();
+  ok('icons show on api, dashboard and people shapes',
+     Object.keys(glyphNames).every(id =>
+       !!stage.querySelector(`g.node[data-id="${id}"] [data-role="logo"]`)));
+  nodes = glyphKeepN; links = glyphKeepL; render();
+
+  const fitText = textDoc(
+    'db Landing:\n  sub: S3-compatible · inmutable · CSV/JSON\n' +
+    'dashboard Evidence:\n  sub: Markdown + SQL · npm run dev\n' +
+    'card Iconed:\n  icon: pipeline\n  sub: batch · sqlite3 · psycopg · GET\n' +
+    'card Pinned:\n  w: 120\n  sub: a long subtitle that stays clipped');
+  const fitDb = fitText.nodes.find(n => n.id === 'landing');
+  const fitDash = fitText.nodes.find(n => n.id === 'evidence');
+  const fitIcon = fitText.nodes.find(n => n.id === 'iconed');
+  const fitPinned = fitText.nodes.find(n => n.id === 'pinned');
+  ok('long subtitles widen a shape instead of clipping',
+     fitDb.w > SIZE.store[0] && fitDash.w > SIZE.dashboard[0] &&
+     fitIcon.w > SIZE.box[0] && fitPinned.w === 120 &&
+     !wrapLines('S3-compatible · inmutable · CSV/JSON',
+       fitDb.w - 26, 15.5, false, 2).join(' ').includes('…') &&
+     !wrapLines('Markdown + SQL · npm run dev',
+       fitDash.w - 20, 14.5, false, 1).join(' ').includes('…'));
+
   ok('an SVG filename becomes an icon name',
      fileIconName('10128-icon-service-Azure-Synapse-Analytics.svg') ===
        'Azure Synapse Analytics' &&
@@ -2156,13 +2188,13 @@ if (/[?&]test/.test(location.search)){
      !textTooWide(null));
   const tLane = textDoc(
     'dir: right\ncard A\ncard B\ncard C\nA -> B\nB -> C\n' +
-    'zone Planos:\n  lane: bottom\n  card P1\n  card P2\nP1 -> A');
+    'zone Planos:\n  lane: bottom\n  stretch: true\n  card P1\n  card P2\nP1 -> A');
   const laneZ = tLane.nodes.find(n => n.title === 'Planos');
   const lA = tLane.nodes.find(n => n.title === 'A');
   const lC = tLane.nodes.find(n => n.title === 'C');
   const lP1 = tLane.nodes.find(n => n.title === 'P1');
   const lP2 = tLane.nodes.find(n => n.title === 'P2');
-  ok('lane bottom stretches a zone across the foot of the diagram',
+  ok('a stretched lane spans the foot of the diagram',
      !!laneZ && laneZ.lane === 'bottom' &&
      laneZ.y > lA.y + lA.h && laneZ.y > lC.y + lC.h &&
      laneZ.x <= lA.x && laneZ.x + laneZ.w >= lC.x + lC.w &&
@@ -2172,11 +2204,27 @@ if (/[?&]test/.test(location.search)){
   ok('lane top hangs a zone above the diagram',
      tTopLane.nodes.find(n => n.title === 'Plan').y <
      tTopLane.nodes.find(n => n.title === 'A').y);
+  const tCompact = textDoc(
+    'dir: right\ncard A\ncard B\ncard C\nA -> B\nB -> C\n' +
+    'zone Governance:\n  lane: bottom\n  dir: right\n  card G1\n  card G2\n' +
+    'zone Platform:\n  lane: bottom\n  dir: right\n  card P1\n  card P2');
+  const cGov = tCompact.nodes.find(n => n.title === 'Governance');
+  const cPlat = tCompact.nodes.find(n => n.title === 'Platform');
+  const cA = tCompact.nodes.find(n => n.title === 'A');
+  const cC = tCompact.nodes.find(n => n.title === 'C');
+  const rowCenter = (cGov.x + cPlat.x + cPlat.w) / 2;
+  const spineCenter = (cA.x + cC.x + cC.w) / 2;
+  ok('compact lanes hug their cards and sit side by side',
+     !!cGov && !!cPlat && Math.abs(cGov.y - cPlat.y) < 1 &&
+     cPlat.x > cGov.x + cGov.w &&
+     cGov.w < cC.x + cC.w - cA.x && cPlat.w < cC.x + cC.w - cA.x &&
+     Math.abs(rowCenter - spineCenter) < 2);
+  const laneDoc = parseDoc(JSON.stringify(tLane));
+  const laneRound = laneDoc.nodes.find(n => n.id === 'planos');
   ok('lane survives the trust boundary',
-     parseDoc(JSON.stringify(tLane)).nodes
-       .find(n => n.id === 'planos').lane === 'bottom');
+     laneRound.lane === 'bottom' && laneRound.stretch === true);
   ok('lane round-trips back to text',
-     /lane: bottom/.test(docToText(parseDoc(JSON.stringify(tLane))).text));
+     /lane: bottom\n  stretch: true/.test(docToText(laneDoc).text));
   let tLaneBad = '';
   try { parseText('zone Z:\n  lane: sideways\n  card A'); } catch (e){ tLaneBad = e.message; }
   ok('text parser rejects a bad lane', /lane is bottom or top/.test(tLaneBad));

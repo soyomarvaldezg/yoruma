@@ -312,7 +312,7 @@ function compareData(){
              o.color !== n.color || o.fill !== n.fill ||
              o.tcolor !== n.tcolor || o.scolor !== n.scolor ||
              o.dash !== n.dash || o.solid !== n.solid || o.stroke !== n.stroke ||
-             o.stacked !== n.stacked ||
+             o.stacked !== n.stacked || o.stretch !== n.stretch ||
              o.bold !== n.bold || o.italic !== n.italic || o.fs !== n.fs)
       byId.set(n.id, 'edited');
     else byId.set(n.id, 'unchanged');

@@ -93,15 +93,18 @@ duckdb COPY -> DuckDB:
   (dashed outline), `stacked:` (two cards behind a shape or zone), `color:` and `fill:` (`#RRGGBB`), `align:`, `anim:` and `speed:`
   (tiles only),
   `x:`/`y:`/`w:`/`h:` (absolute pinning — avoid it unless asked), and `dir:` on zones.
-  Zones take `dir:`, `color:`, `fill:`, `band:`, `solid:`, `dash:`, `stacked:` and `lane:`; `fill:` on a
+  Zones take `dir:`, `color:`, `fill:`, `band:`, `solid:`, `dash:`, `stacked:`, `lane:` and `stretch:`; `fill:` on a
   zone paints it as a pale wash, which is how subnet/VPC lanes get their tint. `lane: bottom`
-  (or `top`) lifts the zone out of the flow: it stretches to the spine's width and hangs under
-  (or over) every rank — that is how a cross-cutting plane reads as a full-width band.
-  List a plane's capabilities as a plain, unlinked list with **no `dir:`**: they pack as one rank,
-  and the stretch spreads that row from edge to edge (a lone child is centred). `dir: right`
-  turns the row into a column jammed against the left edge and the band stops stretching, and
-  arrows between a plane's own children rank them into several rows and break it the same way.
-  The widest plane row sets the canvas width, so keep those rows to a few short cards.
+  (or `top`) lifts the zone out of the flow and hangs it under (or over) every rank. Lanes
+  hug their cards by default and compact lanes sit side by side, centered under the spine;
+  add `stretch: true` only when a cross-cutting plane must span the full width and spread its
+  unlinked row edge to edge (a lone child is centred). `dir: right` stacks a compact lane's
+  cards in a column; arrows between a plane's own children rank them into rows and stop the
+  stretch. The widest plane row sets the canvas width, so keep those rows to a few short cards.
+- **Give recognizable shapes their icon.** Every component that names a product or role takes
+  `icon:` from the bundled set (`db PostgreSQL` -> `icon: postgres`, `db DuckDB` -> `icon: duckdb`,
+  `db SQLite` -> `icon: sqlite`, object storage -> `icon: object storage`, parquet -> `icon: table format`).
+  Icons draw on cards, stores, files and the glyph shapes (`api`, `dashboard`, `people`).
 - **Document props** at the top: `title:`, `subtitle:`, `dir: right|down`, `theme: data`
   (role tones by kind: stores green, queues orange, files blue, services and dashboards
   indigo, agents purple, people/clouds/shields gray; explicit `color:` still wins).
@@ -124,7 +127,7 @@ duckdb COPY -> DuckDB:
 
 ## Visual conventions
 
-Before styling a data-architecture or capability-map diagram, read `references/architecture-and-states.md` (stage zones and colours, the two `lane: bottom` bands, the role/loop/state table, and state colouring for current-state vs target maps).
+Before styling a data-architecture or capability-map diagram, read `references/architecture-and-states.md` (stage zones and colours, the compact bottom lanes, the role/loop/state table, and state colouring for current-state vs target maps).
 
 ## Motion and dash conventions (use these by default)
 

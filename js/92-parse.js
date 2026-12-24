@@ -42,7 +42,8 @@ function parseNode(raw){
     flip: raw.flip === true,
     band: raw.band === true,
     solid: raw.solid === true,
-    stacked: raw.stacked === true
+    stacked: raw.stacked === true,
+    stretch: raw.stretch === true
   };
   if (['left','center','right'].includes(raw.align)) n.align = raw.align;
   if (['bottom','top'].includes(raw.lane)) n.lane = raw.lane;

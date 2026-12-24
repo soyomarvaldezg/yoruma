@@ -4,9 +4,10 @@
 
 Name the zones after lifecycle stages and let the arrows run left to right:
 **Sources → Ingest → Transform → Serve → Consume**. Put governance and metadata, and
-platform and control, in two `lane: bottom` bands, so they span the foot of the diagram
-instead of landing as a rank beside the sources. ML and retrieval are not bands: they read
-the same zones and then go their own way, so they get a diagram of their own beside the flow.
+platform and control, in two compact `lane: bottom` zones under the flow; they hug their
+cards and sit side by side. Add `stretch: true` only when a plane must span the foot of
+the diagram. ML and retrieval are not lanes: they read the same zones and then go their
+own way, so they get a diagram of their own beside the flow.
 
 **Colour the phases.** With `theme: data` the shapes already carry their role tone; give
 each stage zone the phase `color:` below and a `fill:` of the same hue, so the lifecycle
@@ -23,8 +24,9 @@ reads at a glance. These follow the enterprise data architecture reference
 
 Storage and processing share the green: two stages to learn, one column on the map.
 
-The cross-cutting concerns are **two bands**, `lane: bottom` zones drawn in this order — the
-first hangs directly under the flow, the second below it:
+The cross-cutting concerns are **two compact bottom lanes**, `lane: bottom` zones drawn
+side by side in this order — use `dir: right` so each stacks its cards in a narrow column,
+or `stretch: true` when a band should span the flow as a full-width row:
 
 | Band | Zone `color:` |
 |---|---|
@@ -83,7 +85,7 @@ so the two are compared side by side.
   missing-state gray when the absence should alarm the room, in place of it, not beside it.
 - `docs/example-capabilities.yaml` is the example to copy: one flow mapped over a published
   reference architecture, stage zones with `dir: right` so their cards stack in a column, two
-  cross-cutting bands in unlinked rows, one state per card with the reason in `sub:`, and the
+  stretched cross-cutting bands in unlinked rows, one state per card with the reason in `sub:`, and the
   state key in the subtitle. Wire the stages, not the cards inside a stage — an arrow between
   two cards turns that stage into a flow and widens the column. Keep zone names short, since a
   zone is at least as wide as its title, and aim for a poster around 1700–2200 × 1200–1400;
