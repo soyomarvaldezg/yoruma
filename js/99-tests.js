@@ -569,6 +569,49 @@ if (/[?&]test/.test(location.search)){
   catch (e){ zoneBad = /zones take/.test(e.message) ? 1 : 0; }
   ok('unknown zone props still fail loudly', zoneBad === 1);
 
+  const stackedText = textDoc('card Workers:\n  stacked: true\n' +
+    'zone Pool:\n  stacked: true\n  card A');
+  const stackedDoc = parseDoc(JSON.stringify(stackedText));
+  const stackedBack = docToText(stackedDoc).text;
+  ok('stacked survives the text format and trust boundary',
+     stackedDoc.nodes.find(n => n.id === 'workers').stacked === true &&
+     stackedDoc.nodes.find(n => n.id === 'pool').stacked === true);
+  ok('stacked round-trips back to text',
+     /card Workers:\n  stacked: true\n/.test(stackedBack) &&
+     /zone Pool:\n  stacked: true\n/.test(stackedBack));
+  let stackedBad = '';
+  try { parseText('card A:\n  stacked: maybe'); } catch (e){ stackedBad = e.message; }
+  ok('stacked must be true or false', /stacked is true or false/.test(stackedBad));
+  const stackedKeepN = nodes, stackedKeepL = links;
+  nodes = stackedDoc.nodes; links = stackedDoc.links; render();
+  const stackedBacks = stage.querySelectorAll('[data-role="stacked-back"]').length;
+  ok('a stacked shape draws two cards behind it', stackedBacks === 4);
+  nodes = stackedKeepN; links = stackedKeepL; render();
+
+  const portText = textDoc('card API\ncard DB\nAPI -> DB: reads\n' +
+    '  proto: HTTPS\n  host: api.example.com');
+  const portDoc = parseDoc(JSON.stringify(portText));
+  const portLink = portDoc.links[0];
+  ok('arrows take proto and host as link props',
+     portLink.label === 'reads' && portLink.proto === 'HTTPS' &&
+     portLink.host === 'api.example.com');
+  const portBack = docToText(portDoc).text;
+  ok('proto and host round-trip back to text',
+     /proto: HTTPS/.test(portBack) && /host: api\.example\.com/.test(portBack));
+  let portBad = '';
+  try { parseText('card A\ncard B\nA -> B\n  proto:'); }
+  catch (e){ portBad = e.message; }
+  ok('a link proto needs a value', /proto needs a value/.test(portBad));
+  const portKeepN = nodes, portKeepL = links;
+  nodes = portText.nodes; links = portText.links; render();
+  const portLabelEl = stage.querySelector('[data-role="label"]');
+  const portShown = portLabelEl
+    ? Array.from(portLabelEl.querySelectorAll('tspan')).map(x => x.textContent).join(' ')
+    : '';
+  ok('proto and host show on the arrow label', !!portLabelEl &&
+     /reads · HTTPS · api\.example\.com/.test(portShown));
+  nodes = portKeepN; links = portKeepL; render();
+
   ok('an SVG filename becomes an icon name',
      fileIconName('10128-icon-service-Azure-Synapse-Analytics.svg') ===
        'Azure Synapse Analytics' &&

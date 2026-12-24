@@ -29,6 +29,13 @@ const MAX_BENDS = 8;
 /* One list of corners per arrow. Version 1 documents wrote a single `way`,
    so a legacy bend is read as a list of one. */
 const bendsOf = l => l && Array.isArray(l.bends) ? l.bends : [];
+function linkLabel(l){
+  if (!l) return '';
+  return [l.label, l.proto, l.host]
+    .map(v => String(v == null ? '' : v).trim())
+    .filter(Boolean)
+    .join(' · ');
+}
 const dedupePoints = pts => pts.filter((p, i) => i === 0 ||
   Math.abs(p[0] - pts[i-1][0]) > 0.5 || Math.abs(p[1] - pts[i-1][1]) > 0.5);
 

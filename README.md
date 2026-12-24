@@ -347,14 +347,15 @@ A shape takes these props:
 | `size` | `s`, `m`, `l` or `xl` |
 | `sharp` | `true` for square corners |
 | `fillmode` | `soft` or `solid` |
-| `tint` `band` `solid` `dash` | `true` or `false` |
+| `tint` `band` `solid` `dash` `stacked` | `true` or `false` |
 | `anim` | Tiles only: `loading`, `progress`, `typing`, `uploading`, `heartbeat`, `stream`, `sync`, `waiting`, `retry`, `poll`, `throttle` |
 | `speed` | Tiles only: `0.25` to `4`, a multiplier on the loop's own tempo |
 | `color` `fill` | `#RRGGBB` |
 | `align` | `left`, `center` or `right` |
 | `x` `y` `w` `h` | A fixed position or size. Avoid it unless you need it |
 
-A zone takes `dir`, `color`, `fill`, `band`, `solid`, `dash` and `lane`.
+A zone takes `dir`, `color`, `fill`, `band`, `solid`, `dash`, `lane` and `stacked`.
+`stacked: true` draws two cards behind a shape or zone for repeated instances.
 A `fill` tints the whole zone as one wash.
 `dir` is the flow axis, not the row axis: children that point at each other
 read left to right with `dir: right`. Children with no arrows between them
@@ -370,13 +371,16 @@ keeps the hue its meaning asks for.
 An arrow takes these props, indented under the arrow line:
 
 ```yaml
-API -> Postgres:
+API -> Postgres: reads
+  proto: HTTPS
+  host: api.example.com
   color: "#4263EB"
   dash: true
   motion: dashes
   bend: 480 340
 ```
 
+`proto` and `host` show on the line after the label, separated by `·`.
 `motion` takes `off`, `dots`, `dashes`, `both` or `live`.
 A `bend` line adds one corner; repeat the line for more, in the order they
 appear along the arrow.

@@ -84,7 +84,7 @@ function editLink(l){
   edEl.style.left = Math.max(8, s.x - 100) + 'px';
   edEl.style.top = Math.max(8, s.y + 10) + 'px';
   edEl.style.width = '220px';
-  edTitle.value = l.label || '';
+  edTitle.value = linkLabel(l) || '';
   edTitle.placeholder = 'Arrow label';
   edSub.style.display = 'none';
   growTitle();
@@ -98,6 +98,8 @@ function commitEdit(){
     edEl.style.display = 'none';
     snapshot();
     l.label = edTitle.value.trim();
+    delete l.proto;
+    delete l.host;
     render();
     return;
   }

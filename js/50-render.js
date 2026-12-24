@@ -179,12 +179,13 @@ function render(){
       if (!dimPrev.has(l.id)) g.classList.add('dimmed');
       dimNow.add(l.id);
     }
-    if (l.label){
+    const shown = linkLabel(l);
+    if (shown){
       const m = midPoint(pts);
       const vertical = Math.abs(pts[pts.length-1][0]-pts[0][0]) <
                        Math.abs(pts[pts.length-1][1]-pts[0][1]);
       const k = l.fs || 1;
-      const lines = wrapLines(l.label, (vertical ? 130 : 210)*k, 14*k, false, 4);
+      const lines = wrapLines(shown, (vertical ? 130 : 210)*k, 14*k, false, 4);
       const x = vertical ? m.x + 12*k : m.x;
       const lh = 17*k;
       const y = vertical ? m.y + 4*k - (lines.length - 1)*lh/2

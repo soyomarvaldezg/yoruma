@@ -312,6 +312,7 @@ function compareData(){
              o.color !== n.color || o.fill !== n.fill ||
              o.tcolor !== n.tcolor || o.scolor !== n.scolor ||
              o.dash !== n.dash || o.solid !== n.solid || o.stroke !== n.stroke ||
+             o.stacked !== n.stacked ||
              o.bold !== n.bold || o.italic !== n.italic || o.fs !== n.fs)
       byId.set(n.id, 'edited');
     else byId.set(n.id, 'unchanged');
@@ -326,7 +327,8 @@ function compareData(){
     const o = oldLinks.get(l.id);
     if (!o) linkById.set(l.id, 'added');
     else if (o.from !== l.from || o.to !== l.to) linkById.set(l.id, 'rewired');
-    else if (o.label !== l.label || o.color !== l.color || o.dash !== l.dash)
+    else if (o.label !== l.label || o.proto !== l.proto || o.host !== l.host ||
+             o.color !== l.color || o.dash !== l.dash)
       linkById.set(l.id, 'edited');
     else linkById.set(l.id, 'unchanged');
   });

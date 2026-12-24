@@ -7,7 +7,7 @@ const TEXT_KINDS = {
   dashboard:'dashboard', cube:'cube', table:'table', text:'text', heading:'heading',
   tile:'tile'
 };
-const SHAPE_PROPS = new Set(['sub','brand','icon','anim','speed','tint','band','solid','dash','stroke','sharp','size','fillmode','color','fill','align','x','y','w','h']);
+const SHAPE_PROPS = new Set(['sub','brand','icon','anim','speed','tint','band','solid','dash','stroke','sharp','size','fillmode','color','fill','align','x','y','w','h','stacked']);
 const TEXT_DIRS = new Set(['right','down']);
 const TEXT_LANES = new Set(['bottom','top']);
 const TEXT_GAPX = 76, TEXT_GAPY = 44, TEXT_ZGAP = 36, TEXT_ZPAD = 24, TEXT_ZTOP = 44, TEXT_ZBOT = 26,
@@ -136,9 +136,14 @@ function parseText(src){
 
   function applyProp(parent, key, value, no){
     if (parent.scope === 'arrow'){
-      if (!['color','dash','motion','bend'].includes(key))
+      if (!['color','dash','motion','bend','proto','host'].includes(key))
         throw textErr(no, 'unknown arrow property “' + key +
-          '” (arrows take color, dash, motion, bend)');
+          '” (arrows take color, dash, motion, bend, proto, host)');
+      if (key === 'proto' || key === 'host'){
+        if (!value) throw textErr(no, key + ' needs a value');
+        parent.links.forEach(l => { l[key] = value.slice(0, 200); });
+        return;
+      }
       if (key === 'bend'){
         const nums = String(value).trim().split(/\s+/).map(Number);
         if (nums.length !== 2 || nums.some(v => !Number.isFinite(v)))
@@ -172,15 +177,15 @@ function parseText(src){
         parent.props.theme = value;
         return;
       }
-      if (!['dir','color','fill','band','solid','dash','lane'].includes(key))
+      if (!['dir','color','fill','band','solid','dash','lane','stacked'].includes(key))
         throw textErr(no, parent.scope === 'zone'
-          ? 'unknown property “' + key + '” (zones take dir, color, fill, band, solid, dash, lane)'
+          ? 'unknown property “' + key + '” (zones take dir, color, fill, band, solid, dash, lane, stacked)'
           : 'unknown setting “' + key + '”');
       if (key === 'dir'){
         if (!TEXT_DIRS.has(value)) throw textErr(no, 'dir is right or down');
       } else if (key === 'lane'){
         if (!TEXT_LANES.has(value)) throw textErr(no, 'lane is bottom or top');
-      } else if (key === 'band' || key === 'solid' || key === 'dash'){
+      } else if (key === 'band' || key === 'solid' || key === 'dash' || key === 'stacked'){
         parent.props[key] = textBool(value, no, key);
         return;
       } else {
@@ -209,7 +214,7 @@ function parseText(src){
       parent.props.speed = s;
     }
     else if (key === 'tint' || key === 'band' || key === 'solid' || key === 'dash' ||
-             key === 'sharp')
+             key === 'sharp' || key === 'stacked')
       parent.props[key] = textBool(value, no, key);
     else if (key === 'fillmode'){
       if (!['soft','solid'].includes(value))
@@ -479,6 +484,7 @@ function buildTextDoc(model){
     if (p.tint) n.tint = true;
     if (p.anim) n.anim = p.anim;
     if (p.speed != null && p.speed !== 1) n.speed = p.speed;
+    if (p.stacked) n.stacked = true;
     if (p.band) n.band = true;
     if (p.lane) n.lane = p.lane;
     if (p.dir) n.dir = p.dir;
@@ -511,8 +517,10 @@ function buildTextDoc(model){
     const out = { id: 'e' + (i + 1), from: l.fromId, to: l.toId, label: l.label,
       color: l.color || sourceHue(l.fromId) || null,
       motion: l.motion || null, bends: l.bends || [] };
-    if (!l.head) out.head = false;
+    if (l.head === false) out.head = false;
     if (l.dash) out.dash = true;
+    if (l.proto) out.proto = l.proto;
+    if (l.host) out.host = l.host;
     return out;
   });
 
@@ -690,6 +698,7 @@ function docToText(doc){
     /* A zone takes its own short list of props; anything else it carries would
        come back as an unknown property on the next open. */
     if (zone){
+      if (n.stacked) prop(depth, 'stacked', 'true');
       if (n.solid) prop(depth, 'solid', 'true');
       if (n.band) prop(depth, 'band', 'true');
       if (n.lane) prop(depth, 'lane', n.lane);
@@ -699,6 +708,7 @@ function docToText(doc){
       const icon = textIconName(n.logo);
       if (icon) prop(depth, 'icon', icon);
       if (n.tint) prop(depth, 'tint', 'true');
+      if (n.stacked) prop(depth, 'stacked', 'true');
       if (n.stroke && n.stroke !== 'solid') prop(depth, 'stroke', n.stroke);
       if (n.sharp) prop(depth, 'sharp', 'true');
       if (n.solid) prop(depth, 'solid', 'true');
@@ -728,13 +738,15 @@ function docToText(doc){
     /* An arrow already wears its source's hue; writing that colour out
        would pin it and bloat the file with news that is not news. */
     const ownColor = l.color === srcHue(l.from) ? null : l.color;
-    const plain = !l.label && !ownColor && !l.dash && !l.motion &&
+    const plain = !l.label && !l.proto && !l.host && !ownColor && !l.dash && !l.motion &&
       !(l.bends && l.bends.length);
     if (plain && twoWay.has(back)) return;
     const arrow = l.head === false ? '--' : (l.headStart ? '<->' : '->');
     if (l.headStart) twoWay.add(l.from + '>' + l.to);
     const label = textValue(l.label).replace(/<->|->|--/g, '→');
     out.push(a + ' ' + arrow + ' ' + b + ':' + (label ? ' ' + label : ''));
+    if (l.proto) out.push('  proto: ' + textValue(l.proto));
+    if (l.host) out.push('  host: ' + textValue(l.host));
     if (ownColor) out.push('  color: ' + ownColor);
     if (l.dash) out.push('  dash: true');
     if (l.motion && l.motion !== 'off') out.push('  motion: ' + l.motion);

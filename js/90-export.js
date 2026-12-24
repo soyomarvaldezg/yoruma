@@ -35,7 +35,7 @@ function mermaid(){
   links.forEach(l => {
     const a = byId(l.from), b = byId(l.to);
     if (!a || !b || diagramSkip(a) || diagramSkip(b)) return;
-    const lab = mermaidLabel(l.label);
+    const lab = mermaidLabel(linkLabel(l));
     lines.push('  ' + diagramId(a) + ' -->' + (lab ? '|' + lab + '|' : '') + ' ' + diagramId(b));
   });
   return lines.join('\n');
@@ -55,7 +55,7 @@ function d2(){
   links.forEach(l => {
     const a = byId(l.from), b = byId(l.to);
     if (!a || !b || diagramSkip(a) || diagramSkip(b)) return;
-    const lab = mermaidLabel(l.label).replace(/"/g, "'");
+    const lab = mermaidLabel(linkLabel(l)).replace(/"/g, "'");
     out.push(`${diagramId(a)} -> ${diagramId(b)}${lab ? ': "' + lab + '"' : ''}`);
   });
   return out.join('\n');
@@ -207,7 +207,7 @@ function drawioXML(){
         '</Array>';
     }
     geom += '</mxGeometry>';
-    cells.push('<mxCell id="' + xmlEsc(l.id) + '" value="' + xmlEsc(l.label || '') +
+    cells.push('<mxCell id="' + xmlEsc(l.id) + '" value="' + xmlEsc(linkLabel(l)) +
       '" style="' + xmlEsc(style) + '" edge="1" parent="1" source="' +
       xmlEsc(l.from) + '" target="' + xmlEsc(l.to) + '">' + geom + '</mxCell>');
   });

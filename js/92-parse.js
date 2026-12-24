@@ -41,7 +41,8 @@ function parseNode(raw){
     rev: raw.rev === true,
     flip: raw.flip === true,
     band: raw.band === true,
-    solid: raw.solid === true
+    solid: raw.solid === true,
+    stacked: raw.stacked === true
   };
   if (['left','center','right'].includes(raw.align)) n.align = raw.align;
   if (['bottom','top'].includes(raw.lane)) n.lane = raw.lane;
@@ -101,6 +102,12 @@ function parseLink(raw, ids){
   };
   /* `way` was the single-bend spelling; the list is the only shape now. */
   delete out.way;
+  delete out.proto;
+  delete out.host;
+  const linkText = v => typeof v === 'string' && v.trim() ? v.trim().slice(0, 200) : null;
+  const proto = linkText(raw.proto), host = linkText(raw.host);
+  if (proto) out.proto = proto;
+  if (host) out.host = host;
   return out;
 }
 

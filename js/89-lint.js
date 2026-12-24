@@ -93,7 +93,8 @@ function overlapIssues(){
 function labelIssues(){
   const out = [];
   links.forEach(l => {
-    if (!l.label) return;
+    const shown = linkLabel(l);
+    if (!shown) return;
     const a = byId(l.from), b = byId(l.to);
     if (!a || !b) return;
     const pts = route(a, b, bendsOf(l), l);
@@ -101,7 +102,7 @@ function labelIssues(){
     const vertical = Math.abs(pts[pts.length-1][0] - pts[0][0]) <
                      Math.abs(pts[pts.length-1][1] - pts[0][1]);
     const k = l.fs || 1;
-    const lines = wrapLines(l.label, (vertical ? 130 : 210)*k, 14*k, false, 4);
+    const lines = wrapLines(shown, (vertical ? 130 : 210)*k, 14*k, false, 4);
     const h = lines.length * 17*k;
     const x = vertical ? m.x + 12*k : m.x;
     const y = vertical ? m.y + 4*k - (lines.length - 1)*17*k/2
@@ -111,7 +112,7 @@ function labelIssues(){
       if (n === a || n === b || LINT_SKIP.has(n.kind)) continue;
       if (cx > n.x && cx < n.x + n.w && cy > n.y && cy < n.y + n.h){
         out.push({ id:l.id, type:'label', link:true,
-          msg: 'label “' + l.label + '” sits on ' + (n.title || n.kind) });
+          msg: 'label “' + shown + '” sits on ' + (n.title || n.kind) });
         break;
       }
     }

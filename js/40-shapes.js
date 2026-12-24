@@ -22,6 +22,19 @@ function shape(n){
   const rect = () => g.appendChild(mk('rect', {
     x, y, width:w, height:h, rx, fill:fillC, stroke, 'stroke-width':swid, ...dashed
   }));
+  if (n.stacked && !['image','line','arrow','frame','text','heading','logo','tile'].includes(n.kind)){
+    const zone = n.kind === 'zone';
+    const backFill = zone
+      ? (fillOf(n) ? (n.fillmode === 'solid' ? fillOf(n) : pastel(fillOf(n)))
+                   : 'rgba(255,255,255,.30)')
+      : fillC;
+    [14, 7].forEach(off => g.appendChild(mk('rect', {
+      x: x + off, y: y + off, width:w, height:h, rx: zone ? 8 : rx,
+      fill: backFill, stroke, 'stroke-width': zone ? (n.sw || 1.4) : swid,
+      ...(zone ? (n.solid ? {} : { 'stroke-dasharray':'7 6' }) : dashed),
+      'pointer-events':'none', 'data-role':'stacked-back'
+    })));
+  }
 
   switch (n.kind){
     case 'image':
