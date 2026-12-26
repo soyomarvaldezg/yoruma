@@ -122,6 +122,18 @@ if (/[?&]test/.test(location.search)){
      iconByName('csv').n === 'Table format' &&
      iconByName('dashboard').n === 'BI workspace' &&
      iconByName('quarantine').n === 'Blocked');
+  ok('role glyphs cover data, software and infrastructure gaps',
+     ['unstructured data', 'file transfer', 'ftp', 'sftp', 'data contract', 'policy',
+      'privacy', 'search index', 'cache', 'service', 'source code', 'package',
+      'terminal', 'ci/cd', 'test', 'mobile app', 'server', 'block storage',
+      'firewall', 'logs', 'cost', 'finops'].every(n => !!iconByName(n)) &&
+     iconByName('file transfer').n === 'File transfer' &&
+     iconByName('ftp') === iconByName('File transfer') &&
+     iconByName('data mart').n === 'Data warehouse' &&
+     iconByName('firewall').n === 'Firewall' &&
+     iconByName('logs').n === 'Logs' &&
+     iconByName('cache').n === 'Cache' &&
+     CONCEPTS.length >= 56);
   const kafka = iconByName('kafka');
   const kafkaInner = monoInner(iconDataUri(kafka), '#4263EB');
   ok('mono icon swaps its ink',
@@ -907,6 +919,12 @@ if (/[?&]test/.test(location.search)){
      brandSearch('s3').some(e => e.f === 'aws-s3') &&
      brandSearch('data factory').length === 0 &&
      brandSearch('lambda').some(e => e.f === 'aws-lambda'));
+  ok('Enter picks the bundled glyph before a loose brand match',
+     iconPickChoice('file').local.n === 'File' &&
+     iconPickChoice('cache').local.n === 'Cache' &&
+     iconPickChoice('file transfer').local.n === 'File transfer' &&
+     iconPickChoice('server').local.n === 'Server' &&
+     iconPickChoice('tableau').brand.l === 'Tableau');
 
   const sendAlt = (type, w) => {
     const q = toScreen(w);

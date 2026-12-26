@@ -21,12 +21,22 @@
   also `data lake`, `managed database`, `nosql store`, `compute cluster`, `serverless`,
   `function`, `workflow`, `pipeline`, `notebook`, `feature store`, `model registry`,
   `model serving`, `bi workspace`, `monitoring`, `api gateway`, `edge delivery`, `network`,
-  `load balancer`, `key vault`, `identity`, `lineage`, `catalog`, `etl service`;
+  `load balancer`, `key vault`, `identity`, `lineage`, `catalog`, `etl service`, `data mart`;
   role glyphs for the gaps: `file`/`csv` → File (or Table format for `csv`), `container`/
   `podman` → Container (no Podman brand glyph — name the runtime and container in `sub:`;
   `docker` stays the Docker brand glyph), `browser`/`navegador` → Browser, `data quality`/
   validation → Data quality, `dashboard` → BI workspace, `quarantine`/rejected → Blocked,
   generic `api`/REST → API (`fastapi` is FastAPI).
+- Data, software and infrastructure role glyphs (write them by their role name):
+  `unstructured data` (media/raw files), `file transfer` (`ftp`/`sftp`/`upload`/`download`),
+  `data contract` (`contract`/`sla`), `policy` (`governance`/`compliance`/`audit`),
+  `privacy` (`pii`/`gdpr`/`masking`), `search index` (`search`/`full text search`),
+  `cache` (`caching`/`in memory`), `service` (`microservice`/`backend`), `source code`
+  (`code`/`repo`), `package` (`library`/`sdk`/`dependency`), `terminal` (`cli`/`shell`),
+  `ci/cd` (`devops`/`release`/`deployment`), `test` (`testing`/`qa`), `mobile app`
+  (`mobile`/`ios`/`android`), `server` (`vm`/`host`/`instance`), `block storage`
+  (`disk`/`volume`/`ebs`), `firewall` (`waf`/`security group`), `logs` (`log`/`syslog`),
+  `cost` (`finops`/`billing`/`budget`).
 - Real brands with a bundled glyph: Kafka, Spark, Airflow, Flink, Hadoop, Hive, Pulsar, Cassandra,
   Kafka-adjacent (RabbitMQ, NATS), Postgres, MySQL, MariaDB, MongoDB, Redis, Elasticsearch,
   ClickHouse, DuckDB, SQLite, Trino, Snowflake, Databricks (`delta lake`/`unity catalog` too),

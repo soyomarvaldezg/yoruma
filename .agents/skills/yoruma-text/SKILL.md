@@ -116,7 +116,12 @@ DuckDB COPY -> DuckDB:
   `icon: table format` / `icon: csv`, container/Podman -> `icon: container` (also `icon: podman`),
   a file -> `icon: file`, a browser -> `icon: browser`, quality checks -> `icon: data quality`,
   quarantine/rejected -> `icon: blocked`, generic HTTP API -> `icon: api`, dashboard ->
-  `icon: dashboard`). No Podman brand glyph ships: use `icon: container` for the runtime and
+  `icon: dashboard`). Data, software and infrastructure roles have bundled glyphs too:
+  `icon: unstructured data`, `icon: file transfer`, `icon: data contract`, `icon: policy`,
+  `icon: privacy`, `icon: search index`, `icon: cache`, `icon: service`, `icon: source code`,
+  `icon: package`, `icon: terminal`, `icon: ci/cd`, `icon: test`, `icon: mobile app`,
+  `icon: server`, `icon: block storage`, `icon: firewall`, `icon: logs`, `icon: cost`.
+  No Podman brand glyph ships: use `icon: container` for the runtime and
   put the runtime and container/image name in `sub:` (for example `sub: Podman · cont.
   rappi-postgres`), keeping the product glyph on a product card (`icon: postgres`).
   Icons draw on cards, stores, files and the glyph shapes (`api`, `dashboard`, `people`).

@@ -46,7 +46,7 @@ const CONCEPTS = [
     d:outline('<path d="M3.5 7h17l-2 12.2a1.8 1.8 0 0 1-1.8 1.5H7.3a1.8 1.8 0 0 1-1.8-1.5z"/><path d="M7.5 7a4.5 4.5 0 0 1 9 0"/>') },
   { n:'Data lake', t:'data lake,lake,datalake,bronze,silver,gold,lakehouse,lake formation,delta sharing',
     d:outline('<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v5M19.5 6v5"/><path d="M3.5 14.5c3-2 5.4 2 8.5 0s5.5-2 8.5 0"/><path d="M3.5 19c3-2 5.4 2 8.5 0s5.5-2 8.5 0"/>') },
-  { n:'Data warehouse', t:'warehouse,dwh,redshift,synapse,bigquery,oracle atp,autonomous database,netezza,analytics,olap,vertica',
+  { n:'Data warehouse', t:'warehouse,dwh,redshift,synapse,bigquery,oracle atp,autonomous database,netezza,analytics,olap,vertica,data mart,data marts,datamart',
     d:outline('<path d="M4 9.5 12 5l8 4.5"/><path d="M6.5 11v6.5M10.2 11v6.5M13.8 11v6.5M17.5 11v6.5"/><path d="M4 20h16"/>') },
   { n:'Managed database', t:'database,managed db,rds,aurora,cloud sql,azure database,azure sql,oracle db,mysql,postgres,sql server,dbfs,relational',
     d:outline('<ellipse cx="12" cy="6.5" rx="7.5" ry="2.8"/><path d="M4.5 6.5v11a7.5 2.8 0 0 0 15 0v-11"/><path d="M9 12.5l2 2 4-4"/>') },
@@ -83,7 +83,48 @@ const CONCEPTS = [
   { n:'API gateway', t:'api gateway,apigee,azure api management,api management,endpoints,rest,http,openapi,api monitoring',
     d:outline('<path d="M4 19.5V10a8 8 0 0 1 16 0v9.5"/><path d="M9 19.5v-7a3 3 0 0 1 6 0v7"/>') },
   { n:'Edge delivery', t:'cdn,edge,cloudfront,front door,azure cdn,cloud cdn,cache,static content,distribution',
-    d:outline('<circle cx="13" cy="12" r="6.5"/><path d="M6.5 12h13M13 5.5c1.9 2.6 1.9 10.4 0 13M13 5.5c-1.9 2.6-1.9 10.4 0 13"/><path d="M2 9h3M2 15h3"/>') }
+    d:outline('<circle cx="13" cy="12" r="6.5"/><path d="M6.5 12h13M13 5.5c1.9 2.6 1.9 10.4 0 13M13 5.5c-1.9 2.6-1.9 10.4 0 13"/><path d="M2 9h3M2 15h3"/>') },
+  /* Data, software and infrastructure roles: common capability cards with no
+     vendor artwork, so text diagrams never fall back to a brand fetch or the
+     plain box glyph. Names are unique, so they win exact lookups over tags. */
+  { n:'Unstructured data', t:'unstructured,unstructured data,raw files,media files,raw content,documents and media',
+    d:outline('<path d="M8 3.5h5.5l3 3v12H8z"/><path d="M13.5 3.5v3h3"/><path d="M4.5 7.5v13H14"/><path d="M10 11.5c1-1 1.8-1 2.7 0s1.7 1 2.6 0M10 15c1-1 1.8-1 2.7 0s1.7 1 2.6 0"/>') },
+  { n:'File transfer', t:'file transfer,ftp,sftp,ftps,scp,upload,download,transfer,file upload,file download,move files',
+    d:outline('<path d="M8 15V4.5M8 4.5 5.6 6.9M8 4.5l2.4 2.4"/><path d="M16 9v10.5M16 19.5l-2.4-2.4M16 19.5l2.4-2.4"/>') },
+  { n:'Data contract', t:'contract,contracts,data contract,data contracts,schema contract,sla,agreement,api contract,event contract',
+    d:outline('<path d="M6 3.5h8L17.5 7v13.5H6z"/><path d="M14 3.5V7h3.5"/><path d="M9 11h5M9 14.5h3"/><path d="M12 17l1.4 1.4 2.6-2.8"/>') },
+  { n:'Policy', t:'policy,policies,governance,compliance,regulation,guardrails,policy as code,rules,audit',
+    d:outline('<path d="M12 4.5v15M8 19.5h8M5 7.5h14M7 7.5 4.5 13a2.8 2.8 0 0 0 5 0zM17 7.5 14.5 13a2.8 2.8 0 0 0 5 0z"/>') },
+  { n:'Privacy', t:'privacy,data privacy,pii,masking,anonymization,gdpr,sensitive data,confidentiality,redaction',
+    d:outline('<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/><path d="M12 14v2.5"/>') },
+  { n:'Search index', t:'search,search index,index,full text search,lookup,inverted index,query index',
+    d:outline('<ellipse cx="11" cy="5.5" rx="5.5" ry="2"/><path d="M5.5 5.5v4c0 1.1 2.5 2 5.5 2 1.1 0 2.1-.1 3-.3"/><circle cx="15.5" cy="15.5" r="3.8"/><path d="M18.3 18.3 21 21"/>') },
+  { n:'Cache', t:'cache,caching,in memory,memory cache,cache store,fast storage,keyvalue cache',
+    d:outline('<rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/><path d="M12.8 7.5 9 12.6h2.9L11.2 16.5 15 11.4h-2.9z"/>') },
+  { n:'Service', t:'service,services,microservice,microservices,application,app,backend,component,software,program',
+    d:outline('<path d="M12 3.2 19.3 7.5v9L12 20.8 4.7 16.5v-9z"/><circle cx="12" cy="12" r="2.2"/>') },
+  { n:'Source code', t:'source code,source,code,codebase,repository,repo,script,programming,development',
+    d:outline('<path d="M8.5 7.5 4 12l4.5 4.5M15.5 7.5 20 12l-4.5 4.5M13.5 5.5l-3 13"/>') },
+  { n:'Package', t:'package,library,sdk,dependency,dependencies,artifact,artifacts,npm,pypi,jar,wheel,binary,module',
+    d:outline('<path d="M12 3.2 4.5 7.4v9.2L12 20.8l7.5-4.2V7.4z"/><path d="M4.5 7.4 12 11.6l7.5-4.2M12 11.6v9.2"/>') },
+  { n:'Terminal', t:'terminal,cli,command line,shell,console,bash,zsh,command prompt,prompt',
+    d:outline('<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7.5 9.8l2.8 2.2-2.8 2.2M12.5 14.2h4"/>') },
+  { n:'CI/CD', t:'ci,cd,ci cd,continuous integration,continuous delivery,continuous deployment,devops,build,release,deployment',
+    d:outline('<path d="M4.5 12a7.5 7.5 0 0 1 12.8-5.3"/><path d="M17.3 3.4v3.3h-3.3"/><path d="M19.5 12a7.5 7.5 0 0 1-12.8 5.3"/><path d="M6.7 20.6v-3.3h3.3"/>') },
+  { n:'Test', t:'test,testing,tests,qa,quality assurance,unit test,integration test,test suite,experiment,lab',
+    d:outline('<path d="M9 3.5h6M10 3.5v6L5.6 18a2 2 0 0 0 1.7 3h9.4a2 2 0 0 0 1.7-3L14 9.5v-6"/><path d="M8 15.5h8"/>') },
+  { n:'Mobile app', t:'mobile,mobile app,ios,android,phone,smartphone,handheld',
+    d:outline('<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10.5 17.5h3"/>') },
+  { n:'Server', t:'server,servers,vm,virtual machine,host,host machine,instance,node,ec2,bare metal,machine,compute node',
+    d:outline('<rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 9h16M4 14.5h16"/><path d="M7 6.2h.01M7 11.8h.01M7 17.2h.01M11 6.2h6M11 11.8h6M11 17.2h6"/>') },
+  { n:'Block storage', t:'block storage,disk,disks,volume,volumes,ebs,persistent disk,ssd,hdd,filesystem,storage volume',
+    d:outline('<rect x="3.5" y="6.5" width="17" height="11" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M16.8 10.2h.01M16.8 13.8h.01"/>') },
+  { n:'Firewall', t:'firewall,firewalls,waf,web application firewall,security group,network security,packet filter,nacl,filter',
+    d:outline('<rect x="4" y="5.5" width="16" height="13" rx="1"/><path d="M4 9.8h16M4 14.2h16M9.3 5.5v4.3M14.7 5.5v4.3M6.7 9.8v4.4M12 9.8v4.4M17.3 9.8v4.4M9.3 14.2v4.3M14.7 14.2v4.3"/>') },
+  { n:'Logs', t:'logs,log,log file,logging,log aggregation,log stream,syslog,log management',
+    d:outline('<rect x="4.5" y="4" width="15" height="16" rx="1.5"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/>') },
+  { n:'Cost', t:'cost,costs,finops,fin ops,billing,budget,spend,price,pricing,chargeback,cost management',
+    d:outline('<circle cx="12" cy="12" r="8.3"/><path d="M14.6 9.3c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.9 1-2.9 2.5 0 1.4 1.1 2 2.9 2.2 1.8.2 3 .8 3 2.3 0 1.5-1.3 2.5-3 2.5-1.2 0-2.2-.5-2.7-1.4M12 6.2v1.7M12 16.2v1.7"/>') }
 ];
 
 /* States carry their meaning in colour too: a green success and a red error
@@ -613,18 +654,27 @@ iconFilter.addEventListener('input', () => {
   paintIconGrid();
   if (icNorm(iconFilter.value).length >= 2) loadBrandIndex();
 });
+/* Enter in the icon box picks the same tile a click would: a bundled glyph
+   first, so role words like `file` or `cache` never become a loose brand
+   match (the old order turned `file` into LottieFiles). */
+function iconPickChoice(q){
+  const local = iconByName(q);
+  if (local) return { local };
+  const brand = brandSearch(q)[0];
+  if (brand) return { brand };
+  const hit = brandState === 'ready' ? pickSvg(svglIndex, q) : null;
+  return hit ? { hit } : {};
+}
 iconFilter.addEventListener('keydown', ev => {
   if (ev.key !== 'Enter') return;
   const q = iconFilter.value.trim();
   if (!q) return;
   ev.preventDefault();
   if (brandState === 'idle' && icNorm(q).length >= 2) loadBrandIndex();
-  const local = iconByName(q);
-  const brand = brandSearch(q)[0];
-  const hit = brandState === 'ready' ? pickSvg(svglIndex, q) : null;
-  if (brand) fetchLogoByName(brand.f, cardTarget(), brand.l);
-  else if (hit) useBrandLogo(hit);
-  else if (local) placeIcon(local);
+  const pick = iconPickChoice(q);
+  if (pick.local) placeIcon(pick.local);
+  else if (pick.brand) fetchLogoByName(pick.brand.f, cardTarget(), pick.brand.l);
+  else if (pick.hit) useBrandLogo(pick.hit);
   else fetchLogoByName(q, cardTarget());
 });
 loadIconPack();

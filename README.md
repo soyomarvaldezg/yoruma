@@ -135,7 +135,7 @@ The **Icons** box starts with the data shapes: Database, Queue, Cloud, File,
 Service, Governance, Consumers, AI agent, Data contract, Video, Image data and
 Table. They keep their keyboard keys even though they live under Icons.
 
-Below them, the search box covers 167 monochrome glyphs. Click one to place it.
+Below them, the search box covers 191 monochrome glyphs. Click one to place it.
 The glyph takes the outline colour of the card that carries it.
 
 Chips above the grid scope it: **All**, **Plumbing**, **Status**, **Loops**,
@@ -154,13 +154,17 @@ no query the box groups itself by section.
   question, blocked, retry, bug, alert, and the data-engineering ones: down,
   saturated, stale. A state placed with nothing selected lands as its own tile.
 - 112 glyphs come from simple-icons, which is CC0.
-- 32 glyphs are drawn for yoruma. They name a role, not a vendor:
-  object storage, data lake, warehouse, managed database, NoSQL store,
+- 56 glyphs are drawn for yoruma. They name a role, not a vendor:
+  object storage, data lake, data warehouse, managed database, NoSQL store,
   stream processor, event bus, message queue, ETL service, replication,
   catalog, notebook, compute cluster, serverless, function, workflow,
   pipeline, ML platform, generative AI, model serving, feature store,
-  model registry, BI workspace, monitoring, table format, API gateway,
-  edge delivery, network, load balancer, key vault, identity, lineage.
+  model registry, BI workspace, monitoring, table format, API, API gateway,
+  edge delivery, network, load balancer, key vault, identity, lineage,
+  container, file, browser, data quality, unstructured data, file transfer,
+  data contract, policy, privacy, search index, cache, service, source code,
+  package, terminal, CI/CD, test, mobile app, server, block storage,
+  firewall, logs, cost.
 
 Each role glyph carries the vendor service names that fill that role.
 So `s3`, `blob storage` and `cloud storage` all find the bucket.
