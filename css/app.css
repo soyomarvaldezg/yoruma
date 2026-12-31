@@ -19,9 +19,11 @@
   }
   .brand{display:flex; align-items:center; min-width:0; gap:9px}
   .brand-mark{width:22px; height:22px; border-radius:5px; flex:none; display:block}
-  .brand-pet{display:block; flex:none; margin:0; padding:0; background:transparent;
-    border:0; border-radius:2px; color:var(--mint); cursor:pointer; line-height:1;
-    font-family:'VD Code',monospace}
+  .brand-pet-wrap{position:relative; display:grid; place-items:center; width:32px; height:32px;
+    flex:none; line-height:0}
+  .brand-pet{position:absolute; inset:0; display:grid; place-items:center; margin:0; padding:0;
+    background:transparent; border:0; border-radius:2px; color:var(--mint); cursor:pointer;
+    line-height:0; font-family:'VD Code',monospace}
   .brand-pet-face{display:inline-flex; align-items:center; gap:.38em; font-size:22px; line-height:1}
   .brand-pet-chev{flex:none; width:.38em; height:.38em; border-top:.13em solid currentColor;
     border-right:.13em solid currentColor; transform:rotate(45deg)}
@@ -31,7 +33,21 @@
   .brand-pet.is-happy .brand-pet-eye::before{content:"^"}
   .brand-pet.is-surprised .brand-pet-eye::before{content:"O"}
   .brand-pet.is-wink .brand-pet-eye--l::before{content:"^"}
-  .brand-pet:focus-visible{outline:2px solid var(--paper); outline-offset:4px}
+  .brand-pet:hover, .brand-bloub:hover{background:transparent}
+  /* The Bloub canvas keeps its layout box while hidden so the player can
+     report a ready frame; the prompt pet stays visible until then. */
+  .brand-bloub{position:absolute; inset:0; display:grid; place-items:center; margin:0; padding:0;
+    background:transparent; border:0; border-radius:8px; cursor:pointer; line-height:0;
+    visibility:hidden}
+  .brand-pet-wrap.is-bloub .brand-bloub{visibility:visible}
+  .brand-pet-wrap.is-bloub .brand-pet{display:none}
+  .brand-bloub-canvas{display:block}
+  .brand-pet:focus-visible, .brand-bloub:focus-visible{
+    outline:2px solid var(--paper); outline-offset:4px}
+  @media (max-width:700px){
+    .brand-pet-wrap{width:28px; height:28px}
+    .brand-pet-face{font-size:18px}
+  }
   .brand-product{font-family:'VD Code',monospace; font-weight:600; font-size:13.5px;
     letter-spacing:.16em; text-transform:uppercase; color:var(--on-dark); flex:none}
   .brand-product span{color:var(--muted-on-dark); font-weight:400; letter-spacing:.02em;
