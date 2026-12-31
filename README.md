@@ -135,7 +135,7 @@ The **Icons** box starts with the data shapes: Database, Queue, Cloud, File,
 Service, Governance, Consumers, AI agent, Data contract, Video, Image data and
 Table. They keep their keyboard keys even though they live under Icons.
 
-Below them, the search box covers 191 monochrome glyphs. Click one to place it.
+Below them, the search box covers 250 monochrome glyphs. Click one to place it.
 The glyph takes the outline colour of the card that carries it.
 
 Chips above the grid scope it: **All**, **Plumbing**, **Status**, **Loops**,
@@ -154,6 +154,17 @@ no query the box groups itself by section.
   question, blocked, retry, bug, alert, and the data-engineering ones: down,
   saturated, stale. A state placed with nothing selected lands as its own tile.
 - 112 glyphs come from simple-icons, which is CC0.
+- 59 glyphs come from Hugeicons' free Stroke Rounded set, which is MIT:
+  blueprint, drafting compass, layers, stacked layers, component, blocks,
+  flowchart, flow, connected flow, dependency graph, data relationships,
+  hierarchy, schema, merge, split, diff, timeline, data sync, backup, archive,
+  data search, validation gate, audit, access control, encryption, two-factor auth,
+  data steward, security check, router, cloud server, cloud ingest, cloud egress,
+  cloud config, cloud sync, cloud alert, CPU, GPU, server stack, memory, microchip,
+  hard drive, ethernet port, wireless, antenna, git branch, git merge,
+  git pull request, code markup, webhook, monitor, key, metadata tags, scheduler,
+  recurring sync, CSV file, spreadsheet, data import, data export,
+  query acceleration. See `js/Hugeicons-LICENSE.md`.
 - 56 glyphs are drawn for yoruma. They name a role, not a vendor:
   object storage, data lake, data warehouse, managed database, NoSQL store,
   stream processor, event bus, message queue, ETL service, replication,
@@ -472,6 +483,7 @@ task shots     # regenerate the README screenshots
 task measure   # render cost at 50, 100, 200 and 400 shapes
 task blocks    # regenerate docs/example-blocks.yaml
 task icons     # regenerate the bundled icon pack from simple-icons
+task hugeicons # regenerate the curated Hugeicons role glyphs
 task shot-d2   # screenshot docs/pipeline-from-d2.yaml
 task text-check             # validate every text example
 task render -- FILE -o OUT   # render a text file to PNG or SVG
@@ -557,8 +569,11 @@ Claudio Jiménez Flores. No source code from those projects is included or
 adapted; where behavior overlaps, the implementation here is independent.
 Product names are trademarks of their respective owners and are used only to
 describe that inspiration; no affiliation or endorsement is implied.
+The free Stroke Rounded icons by [Hugeicons](https://hugeicons.com) are MIT
+licensed; their notice is in `js/Hugeicons-LICENSE.md`.
 
 ## Licence
 
 MIT for the code — see [LICENSE](LICENSE).
 The two bundled fonts use SIL OFL 1.1. Their licence files are in `fonts/`.
+The bundled Hugeicons glyphs use the MIT License — see `js/Hugeicons-LICENSE.md`.

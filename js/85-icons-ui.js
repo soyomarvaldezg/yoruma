@@ -126,6 +126,9 @@ const CONCEPTS = [
   { n:'Cost', t:'cost,costs,finops,fin ops,billing,budget,spend,price,pricing,chargeback,cost management',
     d:outline('<circle cx="12" cy="12" r="8.3"/><path d="M14.6 9.3c-.5-.9-1.4-1.4-2.6-1.4-1.7 0-2.9 1-2.9 2.5 0 1.4 1.1 2 2.9 2.2 1.8.2 3 .8 3 2.3 0 1.5-1.3 2.5-3 2.5-1.2 0-2.2-.5-2.7-1.4M12 6.2v1.7M12 16.2v1.7"/>') }
 ];
+/* Hugeicons' free Stroke Rounded glyphs are generated separately and share
+   the same 24px outline look as the hand-drawn role glyphs. */
+const ROLE_ICONS = CONCEPTS.concat(HUGEICONS);
 
 /* States carry their meaning in colour too: a green success and a red error
    read before the glyph does. Tile-only, so the rest of the palette is free. */
@@ -172,10 +175,10 @@ const STATE_HUES = new Map(STATES.map(s => [svgUri(iconSvgText(s)), s.c]));
 const PACK_MAX_CHARS = 1.4e6;
 const PACK_MAX_ICONS = 400;
 let IMPORTED = [];
-let LOCAL_ICONS = STATES.concat(LOOPS, ICON_PACK, CONCEPTS);
+let LOCAL_ICONS = STATES.concat(LOOPS, ICON_PACK, ROLE_ICONS);
 let ICON_TAGS = new Map();
 function rebuildIconIndex(){
-  LOCAL_ICONS = STATES.concat(LOOPS, ICON_PACK, CONCEPTS, IMPORTED);
+  LOCAL_ICONS = STATES.concat(LOOPS, ICON_PACK, ROLE_ICONS, IMPORTED);
   /* Keyed by the entry, not by its name: a loop and a state can share a name
      (Retry, Retry) and each keeps its own words. */
   ICON_TAGS = new Map();
@@ -522,7 +525,7 @@ function brandFetchTile(query){
   return b;
 }
 const ICON_SECTIONS = () => [
-  ['Plumbing', CONCEPTS],
+  ['Plumbing', ROLE_ICONS],
   ['Status', STATES],
   ['Loops', LOOPS],
   ['Pack', ICON_PACK],

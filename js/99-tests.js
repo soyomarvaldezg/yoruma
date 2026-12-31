@@ -101,11 +101,22 @@ if (/[?&]test/.test(location.search)){
   ok('icon pack ships monochrome glyphs',
      ICON_PACK.length >= 100 && ICON_PACK.every(ic => ic.d.includes('<path')));
   ok('concept glyphs cover the vendor-free gaps',
-     LOCAL_ICONS.length === ICON_PACK.length + CONCEPTS.length + STATES.length + LOOPS.length &&
+     LOCAL_ICONS.length === ICON_PACK.length + ROLE_ICONS.length + STATES.length + LOOPS.length &&
      CONCEPTS.every(c => c.d.includes('stroke="currentColor"')) &&
      iconSearch('vpc').some(c => c.n === 'Network') &&
      iconSearch('feature store').some(c => c.n === 'Feature store') &&
      !!iconByName('load balancer'));
+  ok('Hugeicons role glyphs are bundled as currentColor stroke glyphs',
+     HUGEICONS.length >= 55 &&
+     HUGEICONS.every(c => c.d.includes('stroke="currentColor"') &&
+       c.d.includes('fill="none"') && !c.d.includes('#141B34')) &&
+     ['schema', 'backup', 'archive', 'router', 'gpu', 'webhook', 'audit', 'scheduler',
+      'encryption', 'mfa', 'csv file', 'cloud ingest', 'git pull request', 'timeline']
+       .every(n => !!iconByName(n)) &&
+     iconByName('schema').n === 'Schema' &&
+     iconByName('gpu').n === 'GPU' &&
+     iconByName('encryption').n === 'Encryption' &&
+     iconByName('timeline').n === 'Timeline');
   ok('icon search matches names and tags',
      iconSearch('kafka').some(ic => ic.n === 'Apache Kafka') &&
      iconSearch('events').some(ic => ic.n === 'Apache Kafka') &&
@@ -180,7 +191,7 @@ if (/[?&]test/.test(location.search)){
   ok('sidebar icon grid returns to the whole pack',
      iconGrid.querySelectorAll('.icon-tile').length === LOCAL_ICONS.length &&
      ICON_PACK.length >= 100 &&
-     LOCAL_ICONS.length === ICON_PACK.length + CONCEPTS.length + STATES.length + LOOPS.length);
+     LOCAL_ICONS.length === ICON_PACK.length + ROLE_ICONS.length + STATES.length + LOOPS.length);
   ok('the empty picker groups its icons under headings',
      Array.from(iconGrid.querySelectorAll('.icon-section')).map(h => h.textContent)
        .join(',') === 'Plumbing,Status,Loops,Pack' &&
@@ -402,7 +413,7 @@ if (/[?&]test/.test(location.search)){
        'All,Plumbing,Status,Loops,Pack');
   iconChip('Plumbing').click();
   ok('a chip scopes the grid to its own section',
-     iconGrid.querySelectorAll('.icon-tile').length === CONCEPTS.length &&
+     iconGrid.querySelectorAll('.icon-tile').length === ROLE_ICONS.length &&
      iconGrid.querySelector('.icon-section').textContent === 'Plumbing' &&
      !Array.from(iconGrid.querySelectorAll('.icon-tile'))
        .some(t => /Loading|Success/.test(t.textContent)));
@@ -599,7 +610,8 @@ if (/[?&]test/.test(location.search)){
      iconSearch('azure key vault').some(e => e.n === 'Key vault') &&
      iconSearch('azure synapse analytics').some(e => e.n === 'Data warehouse') &&
      CONCEPTS.length >= 30 &&
-     CONCEPTS.every(c => c.d.includes('stroke="currentColor"')));
+     CONCEPTS.every(c => c.d.includes('stroke="currentColor"')) &&
+     HUGEICONS.every(c => c.d.includes('stroke="currentColor"')));
   const zoneText = textDoc('zone R us-east-1:\n  band: true\n  card A');
   const zoneSel = textDoc('zone R:\n  solid: true\n  fill: "#099268"\n  card A');
   ok('zones take band, solid and fill from the text format',

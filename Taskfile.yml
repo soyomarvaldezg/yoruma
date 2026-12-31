@@ -38,6 +38,11 @@ tasks:
     cmds:
       - node {{.TOOLS}}/icons.mjs
 
+  hugeicons:
+    desc: Regenerate the curated Hugeicons role pack (js/84-hugeicons.js)
+    cmds:
+      - node {{.TOOLS}}/hugeicons.mjs
+
   render:
     desc: Render a text diagram to PNG or SVG (task render -- docs/example-loops.yaml -o loops.png)
     cmds:
