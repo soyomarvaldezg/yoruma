@@ -22,7 +22,8 @@
   `function`, `workflow`, `pipeline`, `notebook`, `feature store`, `model registry`,
   `model serving`, `bi workspace`, `monitoring`, `api gateway`, `edge delivery`, `network`,
   `load balancer`, `key vault`, `identity`, `lineage`, `catalog`, `etl service`, `data mart`;
-  role glyphs for the gaps: `file`/`csv` → File (or Table format for `csv`), `container`/
+  role glyphs for the gaps: `file` → File, `csv` → Table format, `csv file` → CSV file,
+  `spreadsheet` → Spreadsheet, `container`/
   `podman` → Container (no Podman brand glyph — name the runtime and container in `sub:`;
   `docker` stays the Docker brand glyph), `browser`/`navegador` → Browser, `data quality`/
   validation → Data quality, `dashboard` → BI workspace, `quarantine`/rejected → Blocked,
@@ -37,6 +38,21 @@
   (`mobile`/`ios`/`android`), `server` (`vm`/`host`/`instance`), `block storage`
   (`disk`/`volume`/`ebs`), `firewall` (`waf`/`security group`), `logs` (`log`/`syslog`),
   `cost` (`finops`/`billing`/`budget`).
+- Architecture, data-lifecycle and platform role glyphs (Hugeicons Stroke
+  Rounded free set; write them by role name):
+  `blueprint`, `drafting compass`, `layers`, `stacked layers`, `component`, `blocks`,
+  `flowchart`, `flow`, `connected flow`, `dependency graph`, `data relationships`,
+  `hierarchy`, `schema`, `merge`, `split`, `diff`, `timeline`;
+  `data sync` (sync/mirror; `cdc` still resolves to Replication), `backup`, `archive`,
+  `data search`, `data import`, `data export`, `cloud ingest`, `cloud egress`,
+  `query acceleration`, `recurring sync`, `scheduler`, `csv file`, `spreadsheet`;
+  `validation gate`, `audit`, `data steward`, `access control`, `encryption`,
+  `two-factor auth` (`mfa`), `security check`, `cloud config`, `cloud sync`,
+  `cloud alert`, `cloud server`, `router`, `ethernet port`, `wireless`, `antenna`,
+  `cpu`, `gpu`, `server stack`, `memory`, `microchip`, `hard drive`, `git branch`,
+  `git merge`, `git pull request`, `code markup`, `webhook`, `monitor` (a display;
+  `monitoring` stays the observability role), `key` (a credential; `key vault` stays
+  the vault), `metadata tags`.
 - Real brands with a bundled glyph: Kafka, Spark, Airflow, Flink, Hadoop, Hive, Pulsar, Cassandra,
   Kafka-adjacent (RabbitMQ, NATS), Postgres, MySQL, MariaDB, MongoDB, Redis, Elasticsearch,
   ClickHouse, DuckDB, SQLite, Trino, Snowflake, Databricks (`delta lake`/`unity catalog` too),

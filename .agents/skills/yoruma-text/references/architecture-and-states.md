@@ -38,19 +38,23 @@ or `stretch: true` when a band should span the flow as a full-width row:
 | Platform & control | `#343A40` charcoal |
 
 Governance & metadata carries the catalog, lineage, quality, privacy, contracts, retention
-and audit that make data trustworthy. Platform & control carries access, identity,
-orchestration, CI/CD, infrastructure as code, observability, security and cost — how the
-platform is run. Follow the reference's own split: identity belongs with the platform band,
-contracts with the governance one, and a capability name beats a product name.
+and audit that make data trustworthy (`metadata tags`, `schema`, `data relationships`,
+`validation gate`, `backup`, `archive`, `data steward`, `audit`). Platform & control carries
+access, identity, orchestration, CI/CD, infrastructure as code, observability, security and
+cost — how the platform is run (`access control`, `encryption`, `security check`, `router`,
+`cloud server`, `cloud config`, `cloud sync`, `server stack`, `cpu`, `gpu`, `memory`,
+`hard drive`, `git branch`, `git merge`, `scheduler`). Follow the reference's own split:
+identity belongs with the platform band, contracts with the governance one, and a capability
+name beats a product name.
 
 | Stage | Role (`icon:`) | Loop (`anim:`) | State (`icon:` on a tile) |
 |---|---|---|---|
-| Sources | `object storage`, `file`, `queue` | `loading` | `success`, `error` |
-| Ingest | `pipeline`, `etl service`, `replication` | `uploading`, `sync` | `error`, `warning` |
-| Backfill | `pipeline` | `progress` at `speed: 0.5` | `warning` |
-| Transform | `etl service`, `stream processor` | `progress`, `typing` | `retry`, `error` |
-| Serve | `data warehouse`, `dashboard`, `api` | `poll` | `success`, `stale` |
-| Operate | `workflow`, `monitoring` | `heartbeat`, `poll`, `throttle` | `down`, `saturated` |
+| Sources | `object storage`, `file`, `queue`, `cloud ingest`, `webhook` | `loading` | `success`, `error` |
+| Ingest | `pipeline`, `etl service`, `replication`, `data sync`, `file transfer` | `uploading`, `sync` | `error`, `warning` |
+| Backfill | `pipeline`, `data import` | `progress` at `speed: 0.5` | `warning` |
+| Transform | `etl service`, `stream processor`, `flow`, `flowchart` | `progress`, `typing` | `retry`, `error` |
+| Serve | `data warehouse`, `dashboard`, `api`, `data export`, `query acceleration` | `poll` | `success`, `stale` |
+| Operate | `workflow`, `monitoring`, `scheduler`, `recurring sync`, `cloud alert` | `heartbeat`, `poll`, `throttle` | `down`, `saturated` |
 
 - A loop tile says what is running now; a state tile says how it ended. Never imply both.
 - `throttle` is "working but limited"; `saturated` is the outcome. `down` means nothing

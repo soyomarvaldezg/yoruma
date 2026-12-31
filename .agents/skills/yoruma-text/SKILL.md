@@ -121,6 +121,13 @@ DuckDB COPY -> DuckDB:
   `icon: privacy`, `icon: search index`, `icon: cache`, `icon: service`, `icon: source code`,
   `icon: package`, `icon: terminal`, `icon: ci/cd`, `icon: test`, `icon: mobile app`,
   `icon: server`, `icon: block storage`, `icon: firewall`, `icon: logs`, `icon: cost`.
+  The architecture and platform roles add `blueprint`, `layers`, `component`,
+  `flowchart`, `schema`, `data relationships`, `data sync`, `backup`, `archive`,
+  `validation gate`, `audit`, `data steward`, `access control`, `encryption`,
+  `two-factor auth`, `cloud ingest`, `cloud egress`, `cloud server`, `router`,
+  `cpu`, `gpu`, `server stack`, `memory`, `hard drive`, `git branch`,
+  `git pull request`, `webhook`, `scheduler`, `timeline`, `csv file` and
+  `spreadsheet` (`csv` stays `table format`; use `csv file` for a file).
   No Podman brand glyph ships: use `icon: container` for the runtime and
   put the runtime and container/image name in `sub:` (for example `sub: Podman · cont.
   rappi-postgres`), keeping the product glyph on a product card (`icon: postgres`).
